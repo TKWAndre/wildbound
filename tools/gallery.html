@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Galleria creature</title>
+<style>body{margin:0;background:#1b1736;color:#fff;font:14px system-ui}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script src="../js/data.js"></script><script src="../js/art.js"></script>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),dpr=devicePixelRatio||1;
+const only=new URLSearchParams(location.search).get('k');const keys=only?only.split(','):DEX_ORDER, cols=only?keys.length:6, cw=only?360:170, ch=only?340:190;
+c.width=cols*cw*dpr;c.height=Math.ceil(keys.length/cols)*ch*dpr;c.style.width=cols*cw+'px';c.style.height=c.height/dpr+'px';
+const grey=new URLSearchParams(location.search).has('grey');
+function f(){g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#bfe3c8';g.fillRect(0,0,c.width,c.height);
+keys.forEach((k,i)=>{const x=(i%cols)*cw+cw/2,y=Math.floor(i/cols)*ch+ch-30;
+g.fillStyle='#2b1f3d';g.font='bold 13px system-ui';g.textAlign='center';g.fillText(SPECIES[k].n,x,y+22);
+drawMon(g,k,x,y,(only?5.5:2.9)*38/Math.max(38,SPECIES[k].h),{seed:i,grey});
+drawMon(g,k,x+60,y-4,0.55,{seed:i+3,grey});});
+requestAnimationFrame(f);}f();
+</script></body></html>

@@ -1,0 +1,17 @@
+{
+  "name": "Wildbound — Il Canto dei Fari",
+  "short_name": "Wildbound",
+  "description": "RPG originale di creature da collezionare.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0d0a1f",
+  "theme_color": "#151033",
+  "lang": "it",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

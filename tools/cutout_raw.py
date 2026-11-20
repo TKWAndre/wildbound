@@ -1,0 +1,32 @@
+# Scontorna tutte le pose grezze: assets/raw/<key>_<pose>.png -> assets/mons/<key>_<pose>.png
+import sys, os, glob
+from PIL import Image
+from collections import deque
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from defringe import defringe  # bordi puliti, senza alone bianco
+SRC = sys.argv[1] if len(sys.argv) > 1 else 'assets/raw'
+OUT = sys.argv[2] if len(sys.argv) > 2 else 'assets/mons'
+for f in sorted(glob.glob(os.path.join(SRC, '*_*.png'))):
+    name = os.path.basename(f)
+    dst = os.path.join(OUT, name)
+    if os.path.exists(dst) and os.path.getmtime(dst) > os.path.getmtime(f): continue
+    im = Image.open(f).convert('RGBA'); w, h = im.size; px = im.load()
+    if px[0, 0][3] > 0:
+        seen = bytearray(w * h); q = deque()
+        for x in range(w): q.extend([(x, 0), (x, h - 1)])
+        for y in range(h): q.extend([(0, y), (w - 1, y)])
+        while q:
+            x, y = q.popleft()
+            if x < 0 or y < 0 or x >= w or y >= h or seen[y * w + x]: continue
+            seen[y * w + x] = 1; r, g, b, a = px[x, y]
+            if min(r, g, b) < 222 or max(r, g, b) - min(r, g, b) > 26: continue
+            px[x, y] = (r, g, b, 0); q.extend([(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
+        for y in range(1, h - 1):
+            for x in range(1, w - 1):
+                r, g, b, a = px[x, y]
+                if a and min(r, g, b) > 200 and any(px[x + dx, y + dy][3] == 0 for dx, dy in ((1,0),(-1,0),(0,1),(0,-1))):
+                    px[x, y] = (r, g, b, 110)
+    im = im.crop(im.getbbox())
+    im.save(dst, optimize=True)
+    defringe(dst)
+    print(name, im.size)

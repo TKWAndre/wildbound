@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Wildbound">
+  <meta name="theme-color" content="#0b0a2a">
+  <meta name="description" content="Wildbound: Il Canto dei Fari — un RPG originale di creature, da giocare in orizzontale su iPhone e browser.">
+  <title>Wildbound</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="console">
+    <canvas id="screen" aria-label="Schermo di gioco"></canvas>
+    <div id="controls">
+      <div id="dpad" aria-label="Croce direzionale">
+        <div class="bar h"></div><div class="bar v"></div>
+        <span class="ar up">▲</span><span class="ar down">▼</span><span class="ar left">◀</span><span class="ar right">▶</span>
+      </div>
+      <div id="ab">
+        <button class="btn b" data-k="b" aria-label="B">B</button>
+        <button class="btn a" data-k="a" aria-label="A">A</button>
+      </div>
+      <button id="menu" class="pill" data-k="start" aria-label="Menu">☰</button>
+    </div>
+  </div>
+  <div id="rotate"><div class="phone"></div><p>Ruota il telefono in orizzontale</p></div>
+  <script src="js/data.js"></script>
+  <script src="js/roster.js"></script>
+  <script src="js/artlist.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/hero.js"></script>
+  <script src="js/people.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/world2.js"></script>
+  <script src="js/tiles3.js"></script>
+  <script src="js/maps2.js"></script>
+  <script src="js/battle.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/story2.js"></script>
+  <script src="js/quests.js"></script>
+  <script src="js/title3.js"></script>
+</body>
+</html>
