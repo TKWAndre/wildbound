@@ -6,41 +6,43 @@
 // =============================================================
 // la Custode: capelli lunghi argento, abito blu notte con bordi d'oro
 Object.assign(PEOPLE, {
-  selene: { kind: 'pix', hair: 'long', body: 'dress', pal: { h: '#eef0fa', H: '#b8bcd8', s: '#f2d2b8', S: '#d4a88e', e: '#2a3050', j: '#33427e', J: '#222d5a', t: '#e8c870', p: '#222d5a', P: '#18204a', q: '#3a2a4a' } },
+  selene: { kind: 'pix', hair: 'long', body: 'dress', hd: { from: 'coralla', xf: { h: 215, s: 0.55, l: 1.05 } }, pal: { h: '#c9c6ee', H: '#8d88c4', c: '#e8c870', s: '#f2d2b8', S: '#d4a88e', e: '#2a3050', j: '#33427e', J: '#222d5a', t: '#e8c870', p: '#222d5a', P: '#18204a', q: '#3a2a4a' } },
 });
 const SELENE = { who: 'Custode Selene', face: { look: 'selene' } };
 
 // creature dell'isola: forme forti; le evoluzioni con disegno provvisorio compaiono solo qui
-EXTRA_WILD.isola = [['finlance', 38, 41, 8], ['conchord', 38, 41, 7], ['verdivix', 38, 41, 7], ['oakernut', 38, 41, 7], ['bloomira', 39, 42, 5, 'n']];
+EXTRA_WILD.isola = [['silvanox', 39, 42, 6], ['oakenguard', 39, 42, 6], ['conchord', 38, 41, 7], ['bloomira', 39, 42, 5, 'n'], ['leviabrand', 41, 43, 2]];
 
 MAPS.isola = {
-  name: 'Isola del Canto', music: 'route', bg: 'beach',
+  name: 'Isola del Canto', music: 'route', bg: 'beach', edge: '~', // oltre il bordo c'è il mare
+  lamp: { x: 15, y: 1, flag: 'isolaCampione' }, // il Faro del Canto si riaccende per la Voce dell'Isola
   tiles: [
-    'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-    'TTTTTTTTTTTr,,,,,,,,rTTTTTTTTTTT',
-    'TTTTTTTTTTr,,......,,rTTTTTTTTTT',
-    'TTTggggTTT,,......S.,,TTTggggTTT',
-    'Tggggggg~~.....==.....~~gggggggT',
-    'Tggg..~~~~.....==.....~~~~..gggT',
-    'T....~~~~......==......~~~~....T',
-    'T..r..~~..ggg..==..ggg..~~..r..T',
-    'T.....gggggggg.==.gggggggg.....T',
-    'T..TT.gggggggg.==.gggggggg.TT..T',
-    'T..TT..........==..........TT..T',
-    'T.ggggg....r...==...r....ggggg.T',
-    'T.ggggg........==........ggggg.T',
-    'T::::::::::::::==::::::::::::::T',
-    'T::::::::::::::::::::::::::::::T',
+    '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+    '~~~~~~~~~::rTXXFFXXTr::~~~~~~~~~',
+    '~~~~~~~::,rTXFFFFFFXT,r::~~~~~~~',
+    '~~~~~~::.,,TX,FFFF,XT,,.::~~~~~~',
+    '~~~~~::gg..r.rX=FXr.S..ggT::~~~~',
+    '~~~~::gggg.....==......gggTT::~~',
+    '~~~::Tgg........=..r....ggTT:~~~',
+    '~~~:TTg..~~~....=.......gggg:~~~',
+    '~~::TT..~~~~.gg.=.....ggggg..:~~',
+    '~~:,T....~~..ggg=.....ggg...T:~~',
+    '~~:..r..,....gg.====.......TT:~~',
+    '~~:.ggg..r.........=..r.......:~',
+    '~~::ggg........,...=....ggg..::~',
+    '~~~::::::::::::::::=::::::r:::~~',
+    '~~~~::r:::::::==========::::~~~~',
+    '~~~~~~~~::~~~PPP~~~~~~~~:~~~~~~~',
     '~~~~~~~~~~~~~PPP~~~~~~~~~~~~~~~~',
-    '~~~~~~~~~~~~~PPP~~~~~~~~~~~~~~~~',
+    '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
     '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
   ],
   warps: [],
   landing: { x: 14, y: 15 }, // si arriva in barca
   enter: 'arrivoIsola',
-  signs: { '18,3': 'Rovine del Faro del Canto — "Qui i guardiani imparavano a cantare con il mare."' },
-  items: [{ id: 'a', x: 2, y: 5, item: 'superpoz', qty: 3 }, { id: 'b', x: 29, y: 4, item: 'sfera', qty: 5 }],
-  hidden: [{ id: 'h1', x: 2, y: 10, item: 'superpoz', qty: 2 }, { id: 'h2', x: 29, y: 10, item: 'biscotto', qty: 5 }],
+  signs: { '20,4': 'Rovine del Faro del Canto — "Qui i guardiani imparavano a cantare con il mare."' },
+  items: [{ id: 'a', x: 5, y: 9, item: 'superpoz', qty: 3 }, { id: 'b', x: 27, y: 9, item: 'sfera', qty: 5 }],
+  hidden: [{ id: 'h1', x: 3, y: 10, item: 'superpoz', qty: 2 }, { id: 'h2', x: 29, y: 11, item: 'biscotto', qty: 5 }],
   wild: { max: 6, grey: 0, table: [['monolito', 40, 43, 12], ['ventaglio', 40, 43, 12], ['zampone', 40, 43, 12], ['silvano', 41, 44, 8], ['marea', 41, 44, 8], ['fornacio', 41, 44, 6], ['penombra', 41, 44, 10, 'n']] },
   npcs: [
     { id: 'remoI', x: 13, y: 16, dir: 'up', look: 'fisher', name: 'Pescatore Remo', event: 'barca' },
@@ -55,7 +57,7 @@ MAPS.isola = {
         intro: ['Tu! Stavolta niente scuse: il mio Forjaxx si è allenato nella lava della Gola!'],
         lose: ['Ancora?! ...Va bene. Sei forte. Contento?'],
         after: ['La prossima volta vinco io. Forse. Probabilmente. Ci provo, ecco.'] } },
-    { id: 'elioI', x: 10, y: 6, dir: 'right', look: 'elio', name: 'Elio',
+    { id: 'elioI', x: 8, y: 6, dir: 'right', look: 'elio', name: 'Elio',
       trainer: { name: 'Elio', money: 2600, team: [['monolito', 45], ['penombra', 46], ['silvano', 47]],
         intro: ['Ciao. Sono venuto qui per... ricominciare. Senza la Maestra, senza promesse.', 'Vuoi vedere quanto sono cambiato?'],
         lose: ['Ho perso. Ma stavolta mi sono divertito. È strano, vero?'],
@@ -69,6 +71,7 @@ const isolaRivaliBattuti = () => ISOLA_RIVALI.filter(id => G.flags[`tr_isola_${i
 Object.assign(EVENTS, {
   async arrivoIsola() {
     if (G.flags.isola1) return; G.flags.isola1 = true;
+    await wait(700); // prima il nome dell'isola, poi il racconto
     await say(['L\'Isola del Canto. Qui, dicono, i guardiani dei Fari imparavano a cantare con il mare.', 'Sulla cima ci sono le rovine di un faro antico. Qualcuno ti osserva da lassù.']);
     setGoal('Isola del Canto: batti Mira, Ettore ed Elio, poi sfida la Custode sulla cima'); save(true);
   },
@@ -102,7 +105,7 @@ async function seleneLotta(rivincita) {
   if (res !== 'win') return;
   if (rivincita) { await say(['Ancora più forte di prima. Grazie per la lotta.'], SELENE); save(true); return; }
   G.flags.isolaCampione = true;
-  await say(['Il Faro del Canto non si accende da cento anni. Ma stasera, per te, canterà.']);
+  await say(['Il Faro del Canto non si accende da cento anni. Ma stasera, per te, canterà.'], SELENE);
   Sound.sfx('sing'); await fadeTo(0.6, 500); await wait(600); await fadeTo(0, 500);
   await say(['Da oggi sei la Voce dell\'Isola. Prendi questi: ti serviranno per completare l\'Archivio.'], SELENE);
   addItem('superpoz', 10); addItem('sfera', 20); Sound.sfx('item');
@@ -131,6 +134,28 @@ async function seleneLotta(rivincita) {
 // Nonno Orlo, a casa, racconta dell'isola
 {
   const o = MAPS.approdo.npcs.find(n => n.id === 'orlo');
-  if (o) { o.flag = 'isolaCampione'; o.text = [...o.text, 'Quando vorrai, fatti portare da Remo all\'Isola del Canto. Io ci ho imparato a cantare.'];
+  if (o) { o.flag = 'isolaCampione'; o.text = [...o.text, 'Quando vorrai, fatti portare da Remo all\'Isola del Canto. Io lì ho imparato a cantare.'];
     o.text2 = ['Voce dell\'Isola! Selene non perdeva una lotta da quando avevo i capelli neri.', 'Il mare porta via, il mare riporta. E a te ha portato una voce grande.']; }
+}
+
+// rovine del Faro del Canto: pietra chiara consumata dal mare (muri) e lastre di pietra (pavimento)
+const RUIN = {};
+function ruinTile(t) {
+  if (RUIN[t]) return RUIN[t];
+  const c = mkCanvas(16, 16), g = c.getContext('2d');
+  if (t === 'X') {
+    px(g, 0, 0, '#8a8ea0', 16, 16);
+    for (let y = 0; y < 10; y += 5) for (let x = (y / 5) % 2 * 4; x < 16; x += 8) px(g, x + 1, y + 1, '#b8bccb', 6, 3);
+    px(g, 0, 10, '#6c7086', 16, 6); px(g, 0, 10, '#9ea2b4', 16, 1); px(g, 0, 15, '#3e4052', 16, 1);
+    px(g, 2, 0, '#6aa060', 3, 1); px(g, 11, 5, '#6aa060', 2, 1); px(g, 6, 12, '#5a8a50', 2, 2); // muschio
+  } else {
+    px(g, 0, 0, '#c9c4b4', 16, 16);
+    px(g, 0, 7, '#a8a294', 16, 1); px(g, 7, 0, '#a8a294', 1, 7); px(g, 3, 8, '#a8a294', 1, 8); px(g, 12, 8, '#a8a294', 1, 8);
+    px(g, 1, 1, '#dcd8ca', 5, 1); px(g, 9, 9, '#dcd8ca', 2, 1); px(g, 14, 3, '#7ea070', 1, 2);
+  }
+  return (RUIN[t] = c);
+}
+{
+  const _ti = tileImg;
+  tileImg = function (t, tx, ty) { return world.mapId === 'isola' && (t === 'X' || t === 'F') ? ruinTile(t) : _ti(t, tx, ty); };
 }

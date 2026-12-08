@@ -1,7 +1,7 @@
 // node tools/validate.js — controlla mappe e collegamenti
 const fs = require('fs'); const vm = require('vm');
 const ctx = {}; vm.createContext(ctx); const rd = f => fs.readFileSync(__dirname + '/../js/' + f, 'utf8');
-vm.runInContext(rd('data.js') + rd('roster.js') + ';const rowCells = (y, x0, x1) => Array.from({ length: x1 - x0 + 1 }, (_, i) => [x0 + i, y]);' + rd('maps2.js') + ';const FEMALE=new Set();const EVENTS={};let battle=()=>{};let loadMap=()=>{};class Notebook{};' + rd('quests.js') + rd('isola.js') + ';this.MAPS=MAPS;this.SPECIES=SPECIES;this.MOVES=MOVES;this.ITEMS=ITEMS;', ctx);
+vm.runInContext(rd('data.js') + rd('roster.js') + ';const rowCells = (y, x0, x1) => Array.from({ length: x1 - x0 + 1 }, (_, i) => [x0 + i, y]);' + rd('maps2.js') + ';const FEMALE=new Set();const EVENTS={};let battle=()=>{};let loadMap=()=>{};class Notebook{};const PEOPLE={};var tileImg=()=>{};' + rd('quests.js') + rd('isola.js') + ';this.MAPS=MAPS;this.SPECIES=SPECIES;this.MOVES=MOVES;this.ITEMS=ITEMS;', ctx);
 const { MAPS, SPECIES, MOVES, ITEMS } = ctx; let err = 0; const E = m => { err++; console.log('✗ ' + m); };
 const WALK = new Set(['.', ',', 'g', '=', ':', 'F', 'M', 'P', 'E', 'I', 'u']);
 for (const [id, M] of Object.entries(MAPS)) {

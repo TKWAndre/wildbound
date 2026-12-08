@@ -589,8 +589,8 @@ Object.assign(EVENTS, {
     await fadeTo(0, 900);
     await say(['Quella sera l\'Approdo fa festa. Lanterne sul pontile, biscotti salati, creature che cantano fino all\'alba.', 'Nonna Ines non lascia la mano di Nonno Orlo nemmeno per un secondo.']);
     await say(['Dicono che nelle notti di mare calmo, sotto il golfo, si senta un quinto canto. Profondo e gentile.']);
-    setGoal('Completa l\'Archivio: tante creature ti aspettano'); save(true);
-    await say(['Grazie per aver giocato! Puoi continuare a esplorare: nella Casa delle Maree e sulle cime dei Fari ti aspetta ancora qualcosa...']);
+    setGoal('Fatti portare da Remo all\'Isola del Canto'); save(true);
+    await say(['Grazie per aver giocato! Puoi continuare a esplorare: nella Casa delle Maree, sulle cime dei Fari e sull\'Isola del Canto ti aspetta ancora qualcosa...']);
   },
   // ---------- dopo il finale ----------
   async coralleEpilogo() {

@@ -10,7 +10,7 @@ const world = { map: null, mapId: null, grid: [], w: 0, h: 0, npcs: [], items: [
 world.player = makeEnt({ x: 0, y: 0, spr: null });
 world.follower = makeEnt({ x: 0, y: 0, isFollower: true });
 
-function tileAt(x, y) { if (x < 0 || y < 0 || x >= world.w || y >= world.h) return world.map && world.map.interior ? 'X' : 'T'; return world.grid[y][x]; }
+function tileAt(x, y) { if (x < 0 || y < 0 || x >= world.w || y >= world.h) return world.map && world.map.interior ? 'X' : (world.map && world.map.edge) || 'T'; return world.grid[y][x]; }
 function wildAt(x, y) { return world.wilds.find(w => w.x === x && w.y === y); }
 function blocked(x, y, self) {
   if (!WALK.has(tileAt(x, y))) return true;
@@ -487,7 +487,9 @@ function drawWorld() {
   const list = [...world.npcs.map(e => ({ e, k: 'npc' })), ...world.wilds.map(e => ({ e, k: 'wild' })), ...world.extra.map(e => ({ e, k: 'extra' })), { e: world.player, k: 'pl' }];
   const f = world.follower;
   if (followerOn() && !(f.x === world.player.x && f.y === world.player.y && !f.moving)) list.push({ e: f, k: 'fol' });
-  list.sort((a, b) => a.e.py - b.e.py || (a.k === 'pl' ? 1 : -1));
+  // la creatura che segue, se è appena sotto l'eroe, va disegnata dietro: le creature grandi lo coprirebbero
+  const pY = world.player.py, sortY = it => it.k === 'fol' && it.e.py > pY && it.e.py - pY <= TS && Math.abs(it.e.px - world.player.px) < TS ? pY - 0.5 : it.e.py;
+  list.sort((a, b) => sortY(a) - sortY(b) || (a.k === 'pl' ? 1 : -1));
   if (world.egg) drawEgg(ox, oy);
   for (const { e, k } of list) {
     if (e.px + ox < -40 || e.px + ox > W + 40 || e.py + oy < -50 || e.py + oy > H + 30) continue;
