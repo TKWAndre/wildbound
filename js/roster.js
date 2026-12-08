@@ -33,7 +33,7 @@ Object.assign(MOVES, {
   supernova: { n: 'Supernova', t: 'Fiamma', p: 100, a: 85 },
   maremoto: { n: 'Maremoto', t: 'Onda', p: 100, a: 85 },
   ciclone: { n: 'Ciclone', t: 'Vento', p: 100, a: 85 },
-  terremoto: { n: 'Terremoto', t: 'Roccia', p: 100, a: 85 },
+  terremoto: { n: 'Scossa Tellurica', t: 'Roccia', p: 100, a: 85 },
   incubo: { n: 'Incubo', t: 'Ombra', p: 0, a: 70, status: 'slp', d: 'Trascina il nemico in un sonno agitato.' },
   abisso: { n: 'Abisso', t: 'Ombra', p: 100, a: 85 },
   brina: { n: 'Brina', t: 'Ghiaccio', p: 40, a: 100 },
@@ -41,8 +41,8 @@ Object.assign(MOVES, {
   gelo: { n: 'Morso di Gelo', t: 'Ghiaccio', p: 65, a: 95 },
   bufera: { n: 'Bufera', t: 'Ghiaccio', p: 85, a: 90 },
   eraglaciale: { n: 'Era Glaciale', t: 'Ghiaccio', p: 100, a: 85 },
-  acido: { n: 'Acido', t: 'Veleno', p: 40, a: 100, status: 'psn', chance: 20 },
-  tossina: { n: 'Tossina', t: 'Veleno', p: 0, a: 90, status: 'psn', d: 'Avvelena il nemico.' },
+  acido: { n: 'Spruzzo Acido', t: 'Veleno', p: 40, a: 100, status: 'psn', chance: 20 },
+  tossina: { n: 'Veleno Lento', t: 'Veleno', p: 0, a: 90, status: 'psn', d: 'Avvelena il nemico.' },
   fanghiglia: { n: 'Fanghiglia', t: 'Veleno', p: 65, a: 95, status: 'psn', chance: 30 },
   velenodente: { n: 'Dente Velenoso', t: 'Veleno', p: 85, a: 90, status: 'psn', chance: 20 },
   miasma: { n: 'Miasma', t: 'Veleno', p: 100, a: 85, status: 'psn', chance: 20 },
@@ -140,7 +140,7 @@ const LINES = [
   ['Fiamma', 'Pianta', 'chase', [21], ['Chilibun', 'Habanyro'], ['Pepato', 'Esplosivo'],
     ['Un peperoncino con le gambette. Guai a morderlo.', 'Quando si arrabbia, diventa così piccante da far piangere l\'aria.'],
     ['tiny red chili pepper creature with a green leaf hat and angry eyebrows', 'tall fiery habanero warrior plant with flame leaves and fists']],
-  ['Fiamma', 'Bestia', 'roam', [26], ['Torchimp', 'Pyrangutan'], ['Burlone', 'Saggio'],
+  ['Fiamma', 'Bestia', 'roam', [26], ['Cindrimp', 'Pyrangutan'], ['Burlone', 'Saggio'],
     ['Una scimmietta con la coda a torcia. Ruba le castagne arrosto.', 'Un grande orango che medita accanto ai falò.'],
     ['playful little monkey with a torch-shaped flaming tail', 'big wise orangutan with fiery orange fur and burning forearms']],
 
@@ -287,7 +287,7 @@ const LINES = [
   ['Normale', 'Volatile', 'roam', [22], ['Quackle', 'Mallardo'], ['Rumoroso', 'Elegante'],
     ['Un anatroccolo che ride invece di starnazzare.', 'Un germano che si pavoneggia sul molo.'],
     ['cute yellow duckling laughing', 'elegant duck with green head feathers and a bow tie']],
-  ['Normale', 'Bestia', 'lazy', [24], ['Loafin', 'Purrloaf'], ['Pigro', 'Coccolone'],
+  ['Normale', 'Bestia', 'lazy', [24], ['Loafin', 'Mufflop'], ['Pigro', 'Coccolone'],
     ['Un gatto a forma di pagnotta. Profuma di pane caldo.', 'Si accoccola sui forni del villaggio per tutto l\'inverno.'],
     ['cute bread loaf shaped cat with crusty fur', 'large fluffy cat shaped like a giant loaf with baker hat']],
   ['Normale', 'Bestia', 'bold', [25], ['Pawdle', 'Pawdrian'], ['Vanitoso', 'Raffinato'],
@@ -450,3 +450,9 @@ const EXTRA_WILD = {
   dune: [['finnip', 3, 5, 14], ['shellby', 3, 5, 12], ['quackle', 3, 5, 14], ['duneskink', 4, 5, 10], ['starfin', 4, 5, 6, 'n']],
   bosco: [['leafkit', 6, 8, 12], ['acornib', 6, 8, 12], ['snuffle', 6, 8, 10], ['petalyn', 6, 8, 8], ['fungloom', 6, 8, 8], ['glowbug', 6, 8, 8, 'n'], ['nightmoth', 7, 9, 8, 'n'], ['wispette', 7, 9, 6, 'n']],
 };
+
+// ---------- mosse di fine gioco per le linee originali (prima si fermavano verso il Lv 19) ----------
+for (const [k, lv, mv] of [['zampone', 24, 'iperzampata'], ['penombra', 32, 'abisso'], ['fornacio', 32, 'supernova'], ['monolito', 32, 'terremoto'],
+  ['ventaglio', 32, 'ciclone'], ['marea', 32, 'maremoto'], ['silvano', 32, 'tempestafoglie'], ['tempestra', 36, 'saetta']]) {
+  const L = SPECIES[k] && SPECIES[k].learn; if (L && MOVES[mv] && !L.some(e => e[1] === mv)) { L.push([lv, mv]); L.sort((a, b) => a[0] - b[0]); }
+}

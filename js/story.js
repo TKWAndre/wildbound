@@ -72,7 +72,7 @@ const EVENTS = {
     await say(['Ma da tre lune il Faro di Levante è spento. E da allora sale la Quiete.', 'Una nebbia grigia che ruba alle creature il loro Canto: la voce, i colori, la voglia di giocare.', 'Le creature avvolte dalla Quiete diventano grigie e ostili. Se le sconfiggi, però, la nebbia si spezza e tornano sé stesse.'], NONNA);
     await say(['Tre giorni fa ho visto delle figure incappucciate salire verso il Faro, oltre il Borgo Mulino.', `${nm(m)} è nato da un fulmine: il suo Canto è fortissimo. Forse è proprio quello che serve.`, 'Tieni. Erano di tuo nonno.'], NONNA);
     addItem('sfera', 5); addItem('pozione', 3); addItem('biscotto', 2); Sound.sfx('item');
-    await say(['Ricevi 5 × Sfera Legame, 3 × Pozione e 2 × Biscotto Salato!']);
+    await say(['Ricevi 5 × Sfera Legame, 3 × Tonico e 2 × Biscotto Salato!']);
     await say(['Con le Sfere Legame puoi chiedere alle creature selvatiche di venire con te. Quelle grigie, però, non ti sentono finché non spezzi la Quiete.', 'E se perdi la strada, torna da me. Qui c\'è sempre un tè caldo.'], NONNA);
     G.lastHeal = { map: 'approdo', x: 6, y: 6 };
     setGoal('Attraversa le Dune verso il Borgo Mulino');
@@ -90,7 +90,7 @@ const EVENTS = {
     await say(['Aiutoooo!'], { who: '???' });
     const run = walkTo(mira, p.x + 1, p.y, 0.12); await wait(240); walkTo(gl, p.x + 3, p.y, 0.16); await run;
     faceTo(mira, 'left');
-    await say(['Tu! Hai una creatura? Quel Gloomp è avvolto dalla Quiete e non mi molla più!', 'Ti prego, fallo tornare in sé!'], MIRA);
+    await say(['Tu! Hai una creatura? Quel Fumbo è avvolto dalla Quiete e non mi molla più!', 'Ti prego, fallo tornare in sé!'], MIRA);
     await walkTo(mira, p.x - 1, p.y === 8 ? 9 : 8, 0.12, true); faceTo(mira, 'right');
     await walkTo(gl, p.x + 1, p.y, 0.2); faceTo(gl, 'left');
     gl.mood = 'attack'; await wait(300);
@@ -100,7 +100,7 @@ const EVENTS = {
     if (res === 'lose') return;
     const m2 = makeEnt({ x: p.x + 1, y: p.y, dir: 'left', spr: charSprite('mira'), face: 'left' });
     world.extra.push(m2);
-    await say(['Wow... il grigio è sparito! Era solo un Gloomp spaventato, in fondo.', 'Io sono Mira, apprendista del vecchio guardiano del Faro. Ehm, ex guardiano. È sparito anche lui.'], MIRA);
+    await say(['Wow... il grigio è sparito! Era solo un Fumbo spaventato, in fondo.', 'Io sono Mira, apprendista del vecchio guardiano del Faro. Ehm, ex guardiano. È sparito anche lui.'], MIRA);
     await say([`E quello è il tuo compagno? ${nm(lead())}... che Canto potente! Lo sento fin qui.`, 'Senti, prendi questo. È un Diapason del Canto: vibra quando lo avvicini alla Quiete.', 'Da sola non riesco a usarlo, ma con un Canto forte come il suo... potresti sciogliere i rovi grigi che bloccano il sentiero!'], MIRA);
     G.flags.eco = true; Sound.sfx('item');
     await say(['Ricevi il Diapason del Canto! Puoi sciogliere i rovi grigi esaminandoli.']);
@@ -138,8 +138,8 @@ const EVENTS = {
     G.flags.mira2 = true;
     await say(['Il guardiano diceva che il Faro non è solo una luce: è una voce.', 'Dentro la lanterna dorme una creatura antichissima. Se i Silenti l\'hanno addormentata, è per quello che sale la Quiete.'], MIRA);
     addItem('superpoz', 2); Sound.sfx('item');
-    await say(['Prendi queste, ti serviranno. E passa dal Centro Cura, quello col tetto rosa!'], MIRA);
-    await say(['Ricevi 2 × Superpozione!']);
+    await say(['Prendi questi, ti serviranno. E passa dal Centro Cura, quello col tetto rosa!'], MIRA);
+    await say(['Ricevi 2 × Gran Tonico!']);
     await say(['Io resto qui a proteggere il Borgo. Vai, e torna con la luce!'], MIRA);
     await walkTo(mira, p.x - 3, p.y - 1, 0.15); mira.x = -10; world.npcs = world.npcs.filter(n => n !== mira);
     setGoal('Sali sul Faro di Levante, a nord del Borgo');
@@ -172,7 +172,7 @@ const EVENTS = {
   async casaBice() { Sound.sfx('bump'); await say(['La porta è socchiusa. Dentro, una collezione di sassi tutti con un nome scritto sopra.']); },
   async casaGino() {
     Sound.sfx('door');
-    if (!G.flags.giftGino) { G.flags.giftGino = true; addItem('pozione', 2); Sound.sfx('item'); await say([`Una vecchietta ti fa entrare: «Sei ${gx('quello', 'quella')} che va al Faro? Mangia qualcosa, e prendi queste».`, 'Ricevi 2 × Pozione!']); }
+    if (!G.flags.giftGino) { G.flags.giftGino = true; addItem('pozione', 2); Sound.sfx('item'); await say([`Una vecchietta ti fa entrare: «Sei ${gx('quello', 'quella')} che va al Faro? Mangia qualcosa, e prendi questi».`, 'Ricevi 2 × Tonico!']); }
     else await say(['La vecchietta lavora a maglia una sciarpa lunghissima. «È per il prossimo inverno. O il prossimo secolo.»']);
   },
 
@@ -196,7 +196,7 @@ const EVENTS = {
     await say(['Vuoi svegliarla? Allora ascolta quanto è profondo il suo silenzio.'], VESPER);
     Sound.sfx('thunder'); FX.flash = 0.8; tween(FX, 'flash', 0, 600);
     lum.mood = 'attack'; await wait(500);
-    const res = await battle({ wild: makeMon('lumaris', 16, true), boss: true, noRun: true, noJoin: true });
+    const res = await battle({ wild: makeMon('lumaris', 14, true), boss: true, noRun: true, noJoin: true });
     world.extra = world.extra.filter(e => e !== lum);
     if (res === 'lose') { world.extra = []; return; }
     // vittoria: il Faro si riaccende
@@ -434,7 +434,7 @@ function update(dt) {
   if (mode === 'title') { if (!uiStack.length && !world.busy && (input.pressed.a || input.pressed.start || input.tap)) runScript(titleMenu, false); }
   else if (mode === 'world') updateWorld(dt);
   else if (mode === 'battle') updateBattle(dt);
-  if (toastQ.t > 0) toastQ.t -= dt;
+  if (toastQ.t > 0 && mode !== 'battle' && mode !== 'evo') toastQ.t -= dt;
 }
 function render() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -449,11 +449,22 @@ function render() {
   if (FX.wipe > 0) { ctx.fillStyle = '#000'; const n = 12, h = H / n; for (let i = 0; i < n; i++) { const w = W * FX.wipe; ctx.fillRect(i % 2 ? W - w : 0, i * h, w, h + 0.5); } }
   if (FX.fade > 0) { ctx.fillStyle = `rgba(0,0,0,${FX.fade})`; ctx.fillRect(0, 0, W, H); }
   for (const el of uiStack) el.draw();
-  if (toastQ.t > 0 && toastQ.msg) {
-    const a = clamp(toastQ.t * 3, 0, 1); ctx.globalAlpha = a; font(7, 800);
-    const w = ctx.measureText(toastQ.msg).width + 18; panel(W / 2 - w / 2, 8, w, 14, 'rgba(30,150,110,0.95)', 7);
-    txt(toastQ.msg, W / 2, 17.5, 7, '#fff', 'center', 800); ctx.globalAlpha = 1;
+  // avvisi: mai sopra la lotta o l'evoluzione (aspettano il ritorno sulla mappa)
+  if (toastQ.t > 0 && toastQ.msg && mode !== 'battle' && mode !== 'evo') {
+    const a = clamp(Math.min(toastQ.t * 3, (2.2 - toastQ.t) * 5), 0, 1), ty = (world.banner && world.banner.t > 0 ? 26 : 8) - (1 - EASE.outCubic(a)) * 8; ctx.globalAlpha = a; font(7, 800);
+    const msg = '✦ ' + toastQ.msg, w = ctx.measureText(msg).width + 20, x = W / 2 - w / 2;
+    panel(x, ty, w, 14, 'rgba(24,18,56,0.96)', 7);
+    rr(x + 3, ty + 3, 2.5, 8, 1.2); ctx.fillStyle = '#5ee08a'; ctx.fill();
+    txt(msg, W / 2 + 2, ty + 9.5, 7, '#f4f0ff', 'center', 800); ctx.globalAlpha = 1;
   }
+  syncUiState();
+}
+// stato dell'interfaccia sul <body>: i comandi su schermo si adattano (≡ solo in esplorazione, croce attenuata nei dialoghi)
+let _uiState = '';
+function syncUiState() {
+  const top = uiStack[uiStack.length - 1];
+  const s = (mode === 'title' && !(top instanceof Dialog)) || mode === 'evo' ? 'title' : mode === 'battle' && top instanceof Menu ? 'battlemenu' : mode === 'battle' && (!top || top instanceof Dialog) ? 'battle' : top ? (top instanceof Dialog ? 'dialog' : ['HeroCreator', 'DexScreen', 'Notebook'].includes(top.constructor.name) ? 'touch' : 'menu') : mode === 'world' && !world.busy ? 'world' : mode;
+  if (s !== _uiState) { _uiState = s; document.body.dataset.ui = s; }
 }
 function endFrame() {
   input.pressed = {}; input.tap = null;

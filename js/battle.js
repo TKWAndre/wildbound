@@ -8,12 +8,14 @@ const stageMul = s => s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
 // scena laterale: le due creature una di fronte all'altra, a metà schermo
 const foePos = () => ({ x: Math.round(W * 0.73), y: 122 });
 const allyPos = () => ({ x: Math.round(W * 0.27), y: 122 });
-function monH(sp, ally) { const D = SPECIES[sp]; const h = (D.boss || (!ally && B && B.opts && B.opts.boss)) ? 86 : D.stage === 3 ? 66 : D.stage === 2 ? 58 : 44; return h; }
+function monH(sp, ally) { const D = SPECIES[sp]; const h = (D.boss || (!ally && (D.legend || (B && B.opts && B.opts.boss)))) ? (ally ? 70 : 86) : D.stage === 3 ? 66 : D.stage === 2 ? 58 : 44; return h; }
 const foeName = m => B && B.wild ? `${nm(m)} selvatico` : `${nm(m)} avversario`;
 
 async function battleTransition() {
-  for (let i = 0; i < 2; i++) { FX.flash = 1; await wait(70); FX.flash = 0; await wait(70); }
-  await tween(FX, 'wipe', 1, 380);
+  // un solo lampo morbido (niente doppio flash bianco), poi la tendina e un attimo di nero
+  FX.flash = 0.7; tween(FX, 'flash', 0, 140, EASE.outQuad);
+  await tween(FX, 'wipe', 1, 380, EASE.inCubic);
+  await wait(100);
 }
 async function battle(opts) {
   Sound.play(opts.boss ? 'boss' : 'battle'); Sound.sfx('encounter');
@@ -27,11 +29,11 @@ async function battle(opts) {
     ball: null, parts: [], pops: [], bolts: [], allyHp: 0, foeHp: 0, lunge: { ally: 0, foe: 0 }, wind: { ally: 0, foe: 0 }, prompt: null,
     participants: new Set(), result: null, runs: 0, purify: 0,
   };
-  mode = 'battle'; tween(FX, 'wipe', 0, 340);
+  mode = 'battle'; tween(FX, 'wipe', 0, 320, EASE.outCubic);
   const foe0 = foeTeam[0];
   if (B.wild) {
     G.seen[foe0.sp] = true; B.foeVis = true; B.foeHp = foe0.hp; B.foeX = 160;
-    tween(B, 'plX', 0, 500); await tween(B, 'foeX', 0, 520);
+    tween(B, 'plX', 0, 500, EASE.outCubic); await tween(B, 'foeX', 0, 420, EASE.outCubic); B.wind.foe = 0.1; tween(B.wind, 'foe', 0, 160, EASE.outQuad);
     Sound.sfx('cry', DEX_ORDER.indexOf(foe0.sp));
     if (opts.boss) await bsay(`${nm(foe0)}, avvolto dalla Quiete, si erge davanti a te!`, { auto: 1100 });
     else if (foe0.grey) await bsay(`Un ${nm(foe0)} grigio e silenzioso ti sbarra la strada! La Quiete lo controlla.`, { auto: 1100 });
@@ -79,8 +81,10 @@ async function sendAlly(i) {
   B.ai = i; const m = G.party[i]; B.participants.add(m.uid);
   B.st.ally = { atk: 0, def: 0 }; B.allyHp = m.hp; B.allyDrop = 0;
   await bsay(`Vai, ${nm(m)}!`);
-  const p = allyPos(); B.allyScale = 0; B.allyVis = true; burst(p.x, p.y - 20, '#ffffff', 12);
-  Sound.sfx('cry', DEX_ORDER.indexOf(m.sp)); await tween(B, 'allyScale', 1, 260);
+  // prima la creatura (con un piccolo rimbalzo), poi il riquadro dei PS che scivola dentro
+  const p = allyPos(); B.allyScale = 0; B.hudA = -150; B.allyVis = true; burst(p.x, p.y - 20, '#ffffff', 24, 110); B.flash.ally = 0.25;
+  Sound.sfx('cry', DEX_ORDER.indexOf(m.sp)); await tween(B, 'allyScale', 1, 320, EASE.outBack);
+  B.wind.ally = 0.12; tween(B.wind, 'ally', 0, 180, EASE.outQuad); tween(B, 'hudA', 0, 280, EASE.outBack);
   if (SPECIES[m.sp].enter) { B.mood.ally = 'happy'; await bsay(fmtMon(SPECIES[m.sp].enter, m), { auto: 900 }); B.mood.ally = null; }
 }
 async function withdrawAlly() {
@@ -213,7 +217,16 @@ async function doTurn(side, id) {
   if (ally.hp <= 0) return handleAllyFaint();
   return null;
 }
-async function lunge(side) { Sound.sfx('whoosh'); await tween(B.lunge, side, 1, 110); await tween(B.lunge, side, 0, 160); }
+// attacco in tre tempi: carica all'indietro, scatto in avanti (il colpo arriva al contatto), ritorno
+async function lunge(side) {
+  B.wind[side] = 0.08; tween(B.wind, side, 0, 160, EASE.outQuad);
+  await tween(B.lunge, side, -0.25, 90, EASE.outQuad);
+  Sound.sfx('whoosh');
+  await tween(B.lunge, side, 1, 70, EASE.inCubic);
+}
+function lungeBack(side) { wait(40).then(() => { if (B) tween(B.lunge, side, 0, 200, EASE.inOutSine); }); }
+// pausa d'impatto: tutto si ferma per un istante e lo schermo vibra
+async function hitStop(ms, amp) { B.stop = ms / 1000; B.shake = 0.22; B.shakeA = amp; await wait(ms); }
 async function useMove(side, id) {
   const isAlly = side === 'ally', tSide = isAlly ? 'foe' : 'ally';
   const user = isAlly ? G.party[B.ai] : B.foeTeam[B.fi];
@@ -229,7 +242,7 @@ async function useMove(side, id) {
       if (isAlly) {
         const first = !G.flags.tutRing; G.flags.tutRing = true;
         const r = await openUI(new TimingRing(tx, ty, { hint: first ? 'Premi A quando il cerchio tocca l\'anello!' : null, col: TYPE_COLORS[mv.t] }));
-        if (r === 'perfect') { mul = 1.4; Sound.sfx('perfect'); pop(tx, ty - 24, 'PERFETTO!', COL.gold, 10); B.shake = 0.25; user.ami = Math.min(255, (user.ami || 0) + 1); }
+        if (r === 'perfect') { mul = 1.4; Sound.sfx('perfect'); pop(tx, ty - 24, 'PERFETTO!', COL.gold, 10); user.ami = Math.min(255, (user.ami || 0) + 1); }
         else if (r === 'good') { mul = 1.15; Sound.sfx('good'); pop(tx, ty - 24, 'Bene!', '#7affb0', 8.5); }
         await lunge(side);
       } else {
@@ -242,7 +255,7 @@ async function useMove(side, id) {
         else if (r === 'early') pop(ap.x, ap.y - ah - 20, 'Troppo presto!', '#ff9a9a', 7.5);
       }
     } else { await lunge(side); mul = isAlly ? 1.1 : 0.85; }
-    if (Math.random() * 100 >= mv.a) { B.mood[side] = null; pop(tx, ty - 10, 'Mancato', '#d0d0e0', 8); await bsay('Ma il colpo va a vuoto!'); return; }
+    if (Math.random() * 100 >= mv.a) { lungeBack(side); B.mood[side] = null; pop(tx, ty - 10, 'Mancato', '#d0d0e0', 8); await bsay('Ma il colpo va a vuoto!'); return; }
     const stU = B.st[side], stT = B.st[tSide];
     const A = user.atk * stageMul(stU.atk), D = tgt.def * stageMul(stT.def);
     const eff = typeMult(mv.t, SPECIES[tgt.sp].t);
@@ -252,14 +265,17 @@ async function useMove(side, id) {
     dmg = Math.max(1, Math.floor(dmg * stab * eff * mul * (crit ? 1.5 : 1) * (0.85 + Math.random() * 0.15)));
     Sound.sfx(eff > 1 ? 'super' : eff < 1 ? 'weak' : 'hit');
     typeFx(mv.t, tx, ty, eff > 1 || mul > 1.3);
-    B.flash[tSide] = 0.45; B.mood[tSide] = 'hurt'; if (eff > 1 || crit || mul > 1.3) B.shake = 0.35;
+    B.flash[tSide] = 0.3; B.mood[tSide] = 'hurt';
+    const big = eff > 1 || crit || mul > 1.3;
     let endure = false;
     if (!isAlly && tgt.hp - dmg <= 0 && tgt.hp > 1 && (tgt.ami || 0) >= 180 && Math.random() < 0.2) { endure = true; dmg = tgt.hp - 1; }
     tgt.hp = Math.max(0, tgt.hp - dmg);
     pop(tx + (Math.random() - 0.5) * 10, ty - 6, String(dmg), eff > 1 ? '#ffd166' : eff < 1 ? '#c8c8d8' : '#ffffff', eff > 1 ? 12 : 10);
+    await hitStop(big ? 110 : 70, mul > 1.3 ? 4 : big ? 3 : 1.5);
+    lungeBack(side);
     if (mv.drain && dmg > 0) { const h = Math.max(1, Math.floor(dmg * mv.drain)); user.hp = Math.min(user.maxhp, user.hp + h); }
     await hpSettle();
-    B.mood[side] = null; setTimeout(() => { if (B) B.mood[tSide] = null; }, 450);
+    B.mood[side] = null; setTimeout(() => { if (B) B.mood[tSide] = null; }, 250);
     if (crit) await bsay('Colpo critico!');
     if (eff > 1) await bsay('È superefficace!'); else if (eff < 1) await bsay('Non è molto efficace...');
     if (mv.drain) await bsay(`${isAlly ? nm(user) : foeName(user)} assorbe energia!`);
@@ -362,7 +378,7 @@ async function handleAllyFaint() {
 }
 async function distributeExp(foe, bonus = 1) {
   if (B.opts.noExp) return; // rivincite con i leggendari: niente esperienza ripetibile
-  const amt = Math.max(1, Math.floor(SPECIES[foe.sp].xp * foe.lv / 7 * (B.tr ? 1.5 : 1) * bonus));
+  const amt = Math.max(1, Math.floor(SPECIES[foe.sp].xp * foe.lv / 6 * (B.tr ? 1.5 : 1) * bonus));
   const alive = G.party.filter(m => m.hp > 0);
   const part = alive.filter(m => B.participants.has(m.uid)), rest = alive.filter(m => !B.participants.has(m.uid));
   for (const m of part) { await bsay(`${nm(m)} guadagna ${amt} Punti Esp.!`); m.ami = Math.min(255, (m.ami || 0) + 2); await addExp(m, amt); }
@@ -435,13 +451,16 @@ async function throwBall() {
 }
 function updateBattle(dt) {
   if (!B) return;
-  B.flash.foe = Math.max(0, B.flash.foe - dt); B.flash.ally = Math.max(0, B.flash.ally - dt); B.shake = Math.max(0, B.shake - dt);
-  const approach = (cur, target, max) => { const sp = Math.max(18, max * 1.1) * dt; return Math.abs(target - cur) <= sp ? target : cur + Math.sign(target - cur) * sp; };
+  B.shake = Math.max(0, B.shake - dt); B.shakeT = (B.shakeT || 0) + dt;
+  if (B.stop > 0) { B.stop -= dt; return; } // pausa d'impatto
+  B.flash.foe = Math.max(0, B.flash.foe - dt); B.flash.ally = Math.max(0, B.flash.ally - dt);
+  // la barra scende veloce e poi rallenta (si legge bene sia un graffio sia un colpo pesante)
+  const approach = (cur, target, max) => { const d = target - cur, sp = Math.max(Math.abs(d) * Math.min(1, dt * 6), max * 0.12 * dt); return Math.abs(d) <= sp ? target : cur + Math.sign(d) * sp; };
   const a = G.party[B.ai], f = B.foeTeam[B.fi];
   if (a) B.allyHp = approach(B.allyHp, a.hp, a.maxhp);
   if (f) B.foeHp = approach(B.foeHp, f.hp, f.maxhp);
   for (let i = B.parts.length - 1; i >= 0; i--) { const q = B.parts[i]; q.life -= dt; if (q.life <= 0) { B.parts.splice(i, 1); continue; } q.vy += (q.g || 0) * dt; q.x += q.vx * dt; q.y += q.vy * dt; if (!q.g) { q.vx *= 0.95; q.vy *= 0.95; } if (q.rot !== undefined) q.rot += dt * 8; }
-  for (let i = B.pops.length - 1; i >= 0; i--) { const q = B.pops[i]; q.t += dt; if (q.t > 1.1) B.pops.splice(i, 1); }
+  for (let i = B.pops.length - 1; i >= 0; i--) { const q = B.pops[i]; q.t += dt; if (q.t > 0.85) B.pops.splice(i, 1); }
   for (let i = B.bolts.length - 1; i >= 0; i--) { B.bolts[i].t -= dt; if (B.bolts[i].t <= 0) B.bolts.splice(i, 1); }
 }
 function drawBattleBg() {
@@ -480,7 +499,8 @@ function drawBattleBg() {
 }
 function drawBattle() {
   drawBattleBg();
-  let sx = 0, sy = 0; if (B.shake > 0) { sx = (Math.random() - 0.5) * 5 * B.shake * 3; sy = (Math.random() - 0.5) * 3 * B.shake * 3; }
+  // vibrazione smorzata (sinusoide che si spegne), non rumore casuale
+  let sx = 0, sy = 0; if (B.shake > 0) { const k = 0.22 - B.shake, A = (B.shakeA || 2.5) * Math.exp(-k / 0.08); sx = Math.round(A * Math.sin(k * Math.PI * 2 * 28)); sy = Math.round(A * 0.5 * Math.cos(k * Math.PI * 2 * 22)); }
   ctx.save(); ctx.translate(sx, sy);
   ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, 0, 0, W, H);
   const fp = foePos(), ap = allyPos();
@@ -529,8 +549,8 @@ function drawBattle() {
   ctx.globalAlpha = 1;
   ctx.restore();
   for (const q of B.pops) {
-    const k = q.t / 1.1, s = q.t < 0.12 ? 0.6 + q.t / 0.12 * 0.6 : 1.2 - Math.min(0.2, (q.t - 0.12));
-    ctx.globalAlpha = 1 - Math.max(0, (k - 0.7) / 0.3);
+    const k = q.t / 0.85, s = q.t < 0.12 ? 0.6 + q.t / 0.12 * 0.6 : 1.2 - Math.min(0.2, (q.t - 0.12));
+    ctx.globalAlpha = 1 - Math.max(0, (k - 0.45) / 0.55);
     txtO(q.text, q.x, q.y - q.t * 14, q.sz * s, q.col, 'center', 900, COL.ink, 2.6);
     ctx.globalAlpha = 1;
   }
@@ -542,9 +562,9 @@ function statusChip(st, x, y) {
 }
 function drawBattleHud() {
   const foe = B.foeTeam[B.fi], ally = G.party[B.ai];
-  const pw = Math.min(128, Math.floor((W - 22) / 2)); // due riquadri affiancati in alto, mai sovrapposti
+  const pw = Math.min(128, Math.floor((W - 22 - SL - SR) / 2)); // due riquadri affiancati in alto, mai sovrapposti
   if (foe && (B.foeVis || B.foeScale > 0.05) && !B.trVis) {
-    const fx = W - 8 - pw, bw = Math.min(64, pw - 58);
+    const fx = W - 8 - SR - pw, bw = Math.min(64, pw - 58);
     panel(fx, 6, pw, 31, COL.panel, 7);
     txt(nm(foe), fx + 7, 17, 8, COL.text, 'left', 800); txt('Lv ' + foe.lv, fx + pw - 6, 17, 7, COL.gold, 'right', 800);
     if (foe.grey) { rr(fx + 7, 23, 30, 8, 3); ctx.fillStyle = '#5a5070'; ctx.fill(); txt('QUIETE', fx + 22, 29.2, 4.8, '#e0d8f0', 'center', 900); }
@@ -553,15 +573,15 @@ function drawBattleHud() {
     if (foe.status) { font(8, 800); statusChip(foe.status, fx + 11 + ctx.measureText(nm(foe)).width, 11); }
   }
   if (ally && B.allyVis) {
-    const x = 8, y = 6, ew = Math.min(70, pw - 56);
+    const x = 8 + SL + (B.hudA || 0), y = 6, ew = Math.min(70, pw - 56);
     panel(x, y, pw, 36, COL.panel, 7);
     txt(nm(ally), x + 7, y + 11, 8, COL.text, 'left', 800); txt('Lv ' + ally.lv, x + pw - 7, y + 11, 7, COL.gold, 'right', 800);
     txt('PS', x + 7, y + 21.5, 5.5, COL.dim, 'left', 800); hpBar(x + 19, y + 17, pw - 26, 5, B.allyHp / ally.maxhp);
     txt(`${Math.ceil(B.allyHp)}/${ally.maxhp}`, x + pw - 7, y + 31, 6.5, COL.dim, 'right');
     if (ally.status) { font(8, 800); statusChip(ally.status, x + 11 + ctx.measureText(nm(ally)).width, y + 5); }
     const e0 = expFor(ally.lv), e1 = expFor(ally.lv + 1);
-    rr(x + 7, y + 28, ew, 2.5, 1); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fill();
-    rr(x + 7, y + 28, Math.max(1, ew * clamp((ally.exp - e0) / (e1 - e0), 0, 1)), 2.5, 1); ctx.fillStyle = COL.exp; ctx.fill();
+    rr(x + 7, y + 28, ew, 3, 1.2); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fill();
+    const ef = ew * clamp((ally.exp - e0) / (e1 - e0), 0, 1); if (ef >= 1.5) { rr(x + 7, y + 28, ef, 3, 1.2); ctx.fillStyle = COL.exp; ctx.fill(); }
   }
   if (B.prompt) { panel(6, H - 44, W - 144, 38, COL.panel, 7); wrap(B.prompt, W - 160, 8).forEach((l, i) => txt(l, 14, H - 29 + i * 11, 8)); }
 }
@@ -576,10 +596,13 @@ async function checkEvolutions() {
 async function evolveScene(m, to, o = {}) {
   const prevMode = mode; Sound.play(null);
   EVO = { show: m.sp, white: 0, flash: 0, rings: 0, done: false }; mode = 'evo';
+  EVO.pulse = 1;
   await say([o.intro || `Cosa? ${nm(m)} sta cambiando!`]);
   tween(EVO, 'white', 1, 800); await wait(800);
-  for (let i = 0; i < 16; i++) { EVO.show = i % 2 ? to : m.sp; Sound.sfx('blip'); await wait(Math.max(45, 320 - i * 19)); }
-  EVO.show = to; EVO.flash = 1; tween(EVO, 'flash', 0, 900); EVO.white = 0; EVO.done = true; Sound.sfx('purify');
+  // alternanza che accelera (curva cubica), poi sagoma bianca trattenuta e lampo
+  for (let i = 0; i < 14; i++) { EVO.show = i % 2 ? to : m.sp; Sound.sfx('blip'); const k = i / 13; await wait(380 - 320 * k * k * k); }
+  EVO.show = to; await wait(250);
+  await tween(EVO, 'flash', 1, 80, EASE.linear); tween(EVO, 'flash', 0, 700, EASE.outQuad); EVO.white = 0; EVO.done = true; Sound.sfx('purify');
   const oldName = nm(m), oldMax = m.maxhp, hadNick = !!m.nick;
   m.sp = to; calcStats(m); m.hp = Math.min(m.maxhp, m.hp + (m.maxhp - oldMax)); G.seen[to] = G.caught[to] = true;
   await wait(500); Sound.sfx('level');
@@ -595,7 +618,9 @@ function drawEvo() {
   for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2 + t * (EVO.done ? 0.3 : 1.2); const r = 70 + Math.sin(t * 3 + i) * 12; ctx.fillStyle = i % 2 ? '#ffd166' : '#7ff0ff'; ctx.globalAlpha = 0.8; ctx.fillRect(W / 2 + Math.cos(a) * r, 100 + Math.sin(a) * r * 0.5, 1.5, 1.5); }
   ctx.globalAlpha = 1;
   const D = SPECIES[EVO.show];
-  drawMon(ctx, EVO.show, W / 2, 140, 96 / D.h * (D.stage > 1 ? 1 : 0.85), { tint: EVO.white > 0 ? ['#ffffff', EVO.white] : null, mood: EVO.done ? 'happy' : null, seed: 1 });
+  { const gl = ctx.createRadialGradient(W / 2, 92, 4, W / 2, 92, 70), ga = EVO.done ? 0.2 : 0.35 + 0.25 * Math.sin(world.t * 5);
+    gl.addColorStop(0, `rgba(255,240,170,${ga})`); gl.addColorStop(1, 'rgba(255,240,170,0)'); ctx.fillStyle = gl; ctx.fillRect(W / 2 - 70, 22, 140, 140); }
+  drawMon(ctx, EVO.show, W / 2, 122, 96 / D.h * (D.stage > 1 ? 1 : 0.85), { tint: EVO.white > 0 ? ['#ffffff', EVO.white] : null, mood: EVO.done ? 'happy' : null, seed: 1 });
   if (EVO.flash > 0) { ctx.globalAlpha = EVO.flash; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
 }
 

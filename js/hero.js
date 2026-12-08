@@ -659,9 +659,9 @@ class HeroCreator {
     // omino pixel che gira su sé stesso camminando
     const dirs = ['down', 'left', 'up', 'right'], dir = dirs[Math.floor(this.turn / 1.6) % 4], fr = [1, 0, 2, 0][Math.floor(t * 6) % 4];
     const spr = heroSprite(this.lk)[dir][fr], sx = Math.min(W * 0.39, x0 - 24), sy = H - 50;
-    panel(sx - 19, sy - 6, 38, 44, 'rgba(255,255,255,0.06)', 8);
+    panel(sx - 19, sy - 6, 38, 52, 'rgba(255,255,255,0.06)', 8);
     ctx.imageSmoothingEnabled = false; ctx.drawImage(spr, sx - 16, sy - (fr ? 1 : 0), 32, 32);
-    txt('tocca per girare', sx, sy + 34, 4.2, COL.dim, 'center', 600);
+    txt('tocca per girare', sx, sy + 41, 4.2, COL.dim, 'center', 600);
     // schede
     const F = this.focusList(), f = F[Math.min(this.fi, F.length - 1)];
     panel(x0 - 3, 5, pw + 6, H - 34, COL.panel, 7);
@@ -704,7 +704,7 @@ class HeroCreator {
       if (foc) { rr(r.x, r.y, r.w, r.h, 6); ctx.strokeStyle = i ? COL.gold : COL.accent; ctx.lineWidth = 1; ctx.stroke(); }
       txt(l, r.x + r.w / 2, r.y + 12, 7, i ? COL.gold : COL.text, 'center', 900);
     });
-    txt('▲▼ scegli · ◀▶ cambia · A conferma', W * 0.22, 22, 4.4, COL.dim, 'center', 600);
+    txt(IS_TOUCH ? 'tocca per scegliere e cambiare' : '▲▼ scegli · ◀▶ cambia · A conferma', W * 0.22, 22, 4.4, COL.dim, 'center', 600);
   }
 }
 // icone delle schede

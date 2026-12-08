@@ -90,7 +90,13 @@ function faceTo(e, d) { e.dir = d; if (d === 'left' || d === 'right') e.face = d
 
 async function runScript(fn, lock = true) {
   world.busy++;
-  try { await fn(); } catch (e) { console.error(e); }
+  try { await fn(); } catch (e) {
+    // uno script rotto non deve lasciare il gioco al buio o bloccato in lotta
+    console.error(e);
+    FX.fade = 0; FX.wipe = 0; FX.flash = 0; uiStack.length = 0;
+    if (mode === 'battle' || mode === 'evo') { B = null; EVO = null; mode = 'world'; Sound.play(musicFor()); }
+    toast('Ops! Qualcosa si è inceppato. La partita continua.');
+  }
   finally { world.busy--; if (lock) world.holdLock = true; }
 }
 async function fadeTo(v, ms) { await tween(FX, 'fade', v, ms); }
@@ -427,7 +433,8 @@ function drawChar(e, ox, oy) {
   const x = e.px + ox, y = e.py + oy;
   ctx.fillStyle = 'rgba(20,10,40,0.22)'; ctx.beginPath(); ctx.ellipse(x + 8, y + 14.5, 5, 2, 0, 0, Math.PI * 2); ctx.fill();
   const f = e.moving ? e.mt / e.dur : 0;
-  let frame = e.moving && !e.sliding && f > 0.2 && f < 0.9 ? (e.step % 2 ? 1 : 2) : 0, bob = frame ? 1 : 0;
+  // ciclo continuo: passo (sinistro/destro) nella prima metà del movimento, appoggio nella seconda
+  let frame = e.moving && !e.sliding && f < 0.5 ? (e.step % 2 ? 1 : 2) : 0, bob = frame ? 1 : 0;
   const frames = e.spr[e.dir];
   if (frames.length > 3) {
     if (frame && e.dur < 0.12) frame += 3; // corsa
@@ -533,7 +540,7 @@ function drawWorldHud() {
   if (world.banner) {
     const a = clamp(Math.min(world.banner.t, 2.6 - world.banner.t) * 4, 0, 1);
     ctx.globalAlpha = a; font(8, 800); const w = ctx.measureText(world.banner.text).width + 22;
-    panel(6, 6 - (1 - a) * 8, w, 16, COL.panel, 8); txt(world.banner.text, 17, 17 - (1 - a) * 8, 8, COL.text, 'left', 800); ctx.globalAlpha = 1;
+    panel(6 + SL, 6 - (1 - a) * 8, w, 16, COL.panel, 8); txt(world.banner.text, 17 + SL, 17 - (1 - a) * 8, 8, COL.text, 'left', 800); ctx.globalAlpha = 1;
   } else if (!uiStack.length && !world.busy) {
     if (G.goal) drawGoalBanner();
     if (!world.map.interior) {
@@ -555,6 +562,6 @@ function drawGoalBanner() {
   let sz = 6, lines = wrap(s, maxW - 12, sz, 700);
   while (lines.length > 2 && sz > 4.6) { sz -= 0.4; lines = wrap(s, maxW - 12, sz, 700); }
   font(sz, 700); const w = Math.min(maxW, Math.max(...lines.map(l => ctx.measureText(l).width)) + 13), lh = sz + 1.6, h = lines.length * lh + 4.6;
-  panel(5, 5, w, h, 'rgba(22,16,44,0.7)', 6);
-  lines.forEach((l, i) => txt(l, 11, 5 + 2.3 + sz * 0.9 + i * lh + 0.4, sz, COL.gold, 'left', 700));
+  panel(5 + SL, 5, w, h, 'rgba(22,16,44,0.7)', 6);
+  lines.forEach((l, i) => txt(l, 11 + SL, 5 + 2.3 + sz * 0.9 + i * lh + 0.4, sz, COL.gold, 'left', 700));
 }

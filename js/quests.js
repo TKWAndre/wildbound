@@ -44,7 +44,7 @@ const QUESTS = {
     desc: 'Il portone del Faro di Ponente è chiuso a chiave. La chiave ce l\'ha il vecchio Gaspare... o almeno ce l\'aveva.',
     steps: [
       { t: 'Parla con il Lupo di Mare Gaspare, al Porto' },
-      { t: 'Trova il Gloomp ladro nella Palude (angolo sud-est)' },
+      { t: 'Trova il Fumbo ladro nella Palude (angolo sud-est)' },
       { t: 'Apri il portone del Faro di Ponente' },
     ],
     after: 'Sali in cima al Faro di Ponente',
@@ -244,7 +244,7 @@ const QMAP = {
   },
   palude: {
     npcs: [
-      { id: 'ladro', x: 36, y: 12, dir: 'left', mon: 'ombrino', name: 'Gloomp ladro', event: 'ladro', showIf: 'qa_chiave', hideIf: 'chiaveFaro' },
+      { id: 'ladro', x: 36, y: 12, dir: 'left', mon: 'ombrino', name: 'Fumbo ladro', event: 'ladro', showIf: 'qa_chiave', hideIf: 'chiaveFaro' },
       { id: 'chirrupP', x: 1, y: 3, dir: 'right', mon: 'svolazzo', name: 'Chirrup di Pino', event: 'chirrupPalude', showIf: 'qa_chirrup', hideIf: 'chirrupOk' },
     ],
     triggers: [{ x: 37, y: 7, event: 'portoneFaro', unless: 'qd_chiave' }, { x: 37, y: 8, event: 'portoneFaro', unless: 'qd_chiave' }],
@@ -332,18 +332,18 @@ Object.assign(EVENTS, {
     if (qDone('chiave')) { await say(['Ai miei tempi la canzone delle maree la sapevano tutti...', '«Prima Levante, poi il Cuore, poi Ponente.» Così si apre il mare. Così si chiude.'], GASPARE); return; }
     if (!qState('chiave')) qStart('chiave', true);
     if (qAt('chiave', 0)) {
-      await say(['La chiave del Faro? Ce l\'avevo al collo, eccome. Bronzo verde, pesante così.', 'E dentro il Faro, ricorda la canzone delle maree: «Prima Levante, poi il Cuore, poi Ponente».', 'Poi un Gloomp me l\'ha sfilata mentre dormivo. Quelle ombrette vanno matte per le cose che luccicano.', 'È scappato nella palude, verso sud-est, dove le lanterne sono spente. Se lo trovi, la chiave è tua.'], GASPARE);
+      await say(['La chiave del Faro? Ce l\'avevo al collo, eccome. Bronzo verde, pesante così.', 'E dentro il Faro, ricorda la canzone delle maree: «Prima Levante, poi il Cuore, poi Ponente».', 'Poi un Fumbo me l\'ha sfilata mentre dormivo. Quelle ombrette vanno matte per le cose che luccicano.', 'È scappato nella palude, verso sud-est, dove le lanterne sono spente. Se lo trovi, la chiave è tua.'], GASPARE);
       qStep('chiave'); return;
     }
-    await say(['Il Gloomp? Sud-est della palude, oltre l\'acqua scura. Attento: morde, ma solo per paura.'], GASPARE);
+    await say(['Il Fumbo? Sud-est della palude, oltre l\'acqua scura. Attento: morde, ma solo per paura.'], GASPARE);
   },
   async ladro(n) {
     Sound.sfx('cry', DEX_ORDER.indexOf('ombrino'));
-    await say(['Il Gloomp stringe tra le zampe una grossa chiave verde. Ti vede e soffia!']);
+    await say(['Il Fumbo stringe tra le zampe una grossa chiave verde. Ti vede e soffia!']);
     const res = await battle({ wild: makeMon('ombrino', 17) });
-    if (res !== 'win' && res !== 'caught') { await say(['Il Gloomp si rintana tra le canne, con la chiave ancora stretta.']); return; }
+    if (res !== 'win' && res !== 'caught') { await say(['Il Fumbo si rintana tra le canne, con la chiave ancora stretta.']); return; }
     G.flags.chiaveFaro = true; removeNpc('ladro');
-    await say([res === 'caught' ? 'Il Gloomp lascia cadere la chiave prima di entrare nella Sfera.' : 'Il Gloomp scappa via... e lascia cadere la chiave!', give('chiave', 1)]);
+    await say([res === 'caught' ? 'Il Fumbo lascia cadere la chiave prima di entrare nella Sfera.' : 'Il Fumbo scappa via... e lascia cadere la chiave!', give('chiave', 1)]);
     qStep('chiave', 2);
   },
   async portoneFaro() {
@@ -353,7 +353,7 @@ Object.assign(EVENTS, {
       Sound.sfx('door'); G.bag.chiave = 0; qFinish('chiave'); return;
     }
     Sound.sfx('bump');
-    await say(['Il portone del Faro di Ponente è chiuso a chiave.', qAt('chiave', 0) ? 'Inciso sul legno: «Chiave presso Gaspare, Porto di Ponente».' : 'La chiave ce l\'ha il Gloomp ladro, a sud-est della palude.']);
+    await say(['Il portone del Faro di Ponente è chiuso a chiave.', qAt('chiave', 0) ? 'Inciso sul legno: «Chiave presso Gaspare, Porto di Ponente».' : 'La chiave ce l\'ha il Fumbo ladro, a sud-est della palude.']);
     await stepBack('left');
   },
 
@@ -553,7 +553,7 @@ function questLines(w) {
     if (!this.qt) this.lines();
     panel(0, 0, W, H, 'rgba(30,22,16,0.98)', 0);
     ctx.fillStyle = '#f1e6cc'; ctx.fillRect(6, 6, W - 12, H - 12);
-    ctx.fillStyle = 'rgba(120,90,60,0.15)'; for (let y = 40; y < H - 8; y += 9) ctx.fillRect(14, y, W - 28, 0.5);
+    ctx.fillStyle = 'rgba(120,90,60,0.15)'; for (let y = 41.5; y < H - 8; y += 9) ctx.fillRect(14, y, W - 28, 0.5);
     const n = this.tabs.length, tw = (W - 20) / n;
     this.tabs.forEach((t, i) => { rr(10 + i * tw, 10, tw - 4, 16, 5); ctx.fillStyle = i === this.tab ? '#8a5a32' : '#c8b08a'; ctx.fill(); txt(t, 10 + i * tw + tw / 2 - 2, 21, 7, i === this.tab ? '#fff' : '#5a3a20', 'center', 800); });
     const L = this.lines(), vis = 15;

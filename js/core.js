@@ -4,6 +4,11 @@
 // =============================================================
 const H = 180, TS = 16;
 let W = 320, S = 3;
+// margini sicuri (notch / Dynamic Island) in pixel del gioco, a sinistra e a destra
+let SL = 0, SR = 0;
+const safeProbe = document.createElement('div');
+safeProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';
+document.documentElement.appendChild(safeProbe);
 const cv = document.getElementById('screen');
 const ctx = cv.getContext('2d');
 const buf = document.createElement('canvas'), bx = buf.getContext('2d');
@@ -25,6 +30,8 @@ function resize() {
   cv.width = Math.round(W * css * dpr); cv.height = Math.round(H * css * dpr);
   cv.style.width = (W * css) + 'px'; cv.style.height = (H * css) + 'px';
   S = cv.height / H;
+  const cs = getComputedStyle(safeProbe), off = (vw - W * css) / 2; // il canvas è centrato: le bande nere coprono già parte del margine
+  SL = Math.max(0, Math.ceil((parseFloat(cs.paddingLeft) - off) / css) || 0); SR = Math.max(0, Math.ceil((parseFloat(cs.paddingRight) - off) / css) || 0);
   buf.width = W; buf.height = H; buf2.width = W; buf2.height = H;
   bx.imageSmoothingEnabled = false; bx2.imageSmoothingEnabled = false;
 }
@@ -42,16 +49,27 @@ function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0
 
 // ---------- tween / tempo ----------
 const tweens = []; let frameWaiters = [];
-function tween(obj, key, to, ms) {
+// curve di andamento: ogni animazione sceglie la sua (default: entra ed esce morbida)
+const EASE = {
+  linear: f => f,
+  inOutQuad: f => f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2,
+  outQuad: f => 1 - (1 - f) * (1 - f),
+  inQuad: f => f * f,
+  outCubic: f => 1 - Math.pow(1 - f, 3),
+  inCubic: f => f * f * f,
+  inOutSine: f => -(Math.cos(Math.PI * f) - 1) / 2,
+  outBack: f => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(f - 1, 3) + c1 * Math.pow(f - 1, 2); },
+};
+function tween(obj, key, to, ms, ease = EASE.inOutQuad) {
   return new Promise(res => {
     for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].obj === obj && tweens[i].key === key) { tweens[i].res(); tweens.splice(i, 1); }
-    tweens.push({ obj, key, from: obj[key], to, t: 0, d: Math.max(0.001, ms / 1000), res });
+    tweens.push({ obj, key, from: obj[key], to, t: 0, d: Math.max(0.001, ms / 1000), res, ease: typeof ease === 'string' ? EASE[ease] : ease });
   });
 }
 function updTweens(dt) {
   for (let i = tweens.length - 1; i >= 0; i--) {
     const tw = tweens[i]; tw.t += dt; const f = Math.min(1, tw.t / tw.d);
-    const e = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+    const e = tw.ease(f);
     tw.obj[tw.key] = tw.from + (tw.to - tw.from) * e;
     if (f >= 1) { tw.obj[tw.key] = tw.to; tweens.splice(i, 1); tw.res(); }
   }
@@ -74,7 +92,7 @@ const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight
   KeyZ: 'a', Space: 'a', KeyK: 'a', KeyX: 'b', Escape: 'b', Backspace: 'b', KeyJ: 'b', Enter: 'start', KeyM: 'start' };
 window.addEventListener('keydown', e => { const k = KEYMAP[e.code]; if (!k) return; e.preventDefault(); if (!e.repeat) press(k); });
 window.addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) release(k); });
-window.addEventListener('blur', () => { for (const k in input.down) input.down[k] = false; });
+window.addEventListener('blur', () => { for (const k in input.down) input.down[k] = false; if (typeof setDir === 'function') { setDir(null); dpadPointer = null; } });
 
 const dpad = document.getElementById('dpad');
 let dpadPointer = null, dpadDir = null;
@@ -256,7 +274,7 @@ const Sound = (() => {
     else if (ch === 'c') noise(t, 1.1, 0.12 * v, d, 5000);
   }
   function init() {
-    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    if (ac) { if (ac.state !== 'running') ac.resume().catch(() => {}); return; } // iOS: anche 'interrupted' dopo una chiamata
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ac = new AC();
     master = ac.createGain(); master.gain.value = enabled ? 0.6 : 0; master.connect(ac.destination);
@@ -545,13 +563,23 @@ function save(silent) {
     const p = world.player; G.x = p.x; G.y = p.y; G.dir = p.dir; G.map = world.mapId;
     localStorage.setItem(SAVE_KEY, JSON.stringify(G));
     if (!silent) { toast('Partita salvata ✓'); Sound.sfx('select'); }
-  } catch (_) { if (!silent) toast('Impossibile salvare'); }
+    save.failed = false;
+  } catch (_) { if (!silent || !save.failed) toast('Impossibile salvare: spazio pieno o navigazione privata'); save.failed = true; }
 }
 function loadSave() {
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!s) return false;
-    G = Object.assign(newState(), s); G.opt = Object.assign({ action: true }, s.opt || {});
-    for (const m of [...G.party, ...G.box]) { calcStats(m); m.hp = clamp(m.hp, 0, m.maxhp); UID = Math.max(UID, (m.uid || 0) + 1); }
+    const g = Object.assign(newState(), s); g.opt = Object.assign({ action: true }, s.opt || {});
+    // creature o mappe che non esistono più (salvataggi vecchi): si scartano invece di rompere il caricamento
+    const RENAMED = { torchimp: 'cindrimp', purrloaf: 'mufflop' }; // specie rinominate: i salvataggi vecchi le ritrovano
+    for (const m of [...(g.party || []), ...(g.box || [])]) if (m && RENAMED[m.sp]) m.sp = RENAMED[m.sp];
+    for (const book of [g.seen, g.caught]) for (const [o, n] of Object.entries(RENAMED)) if (book && book[o]) { book[n] = true; delete book[o]; }
+    const okMon = m => m && SPECIES[m.sp];
+    g.party = (g.party || []).filter(okMon); g.box = (g.box || []).filter(okMon);
+    if (!MAPS[g.map]) { const h = g.lastHeal && MAPS[g.lastHeal.map] ? g.lastHeal : { map: 'approdo', x: 5, y: 5 }; g.map = h.map; g.x = h.x; g.y = h.y; }
+    for (const m of [...g.party, ...g.box]) { m.moves = (m.moves || []).filter(id => MOVES[id]); calcStats(m); m.hp = clamp(m.hp, 0, m.maxhp); UID = Math.max(UID, (m.uid || 0) + 1); }
+    if (!g.party.length && g.box.length) g.party.push(g.box.shift());
+    G = g;
     return true;
   } catch (_) { return false; }
 }
@@ -566,3 +594,7 @@ const isNight = () => dayPhase() === 'night';
 function addItem(k, n = 1) { G.bag[k] = (G.bag[k] || 0) + n; }
 // prompt() non è disponibile ovunque (alcune webview): in quel caso si tiene il nome proposto
 function safePrompt(msg, def) { try { return window.prompt(msg, def); } catch (_) { return null; } }
+
+// iOS sospende l'audio quando l'app va in secondo piano: lo riattiviamo al ritorno e al primo tocco
+document.addEventListener('visibilitychange', () => { if (!document.hidden) Sound.init(); });
+['touchend', 'click'].forEach(ev => window.addEventListener(ev, () => Sound.init(), { passive: true }));

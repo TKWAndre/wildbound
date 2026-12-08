@@ -192,7 +192,7 @@ Object.assign(EVENTS, {
       await say(['Ma ascolta. Da tre lune il Faro di Levante è spento. E da allora sale la Quiete.', 'Una nebbia grigia che ruba alle creature il loro Canto: la voce, i colori, la voglia di giocare.', 'Le creature avvolte dalla Quiete diventano grigie e ostili. Se le sconfiggi, la nebbia si spezza e tornano sé stesse.'], NONNA);
       await say(['Tuo nonno Orlo era il custode del Faro. Tre lune fa è salito lassù... e non è più tornato.', 'Hanno visto delle figure incappucciate salire verso il Faro, oltre il Borgo Mulino.', `${nm(m)} è nato da un fulmine: il suo Canto è fortissimo. Forse è proprio quello che serve. Tieni, erano di tuo nonno.`], NONNA);
       addItem('sfera', 5); addItem('pozione', 3); addItem('biscotto', 2); Sound.sfx('item');
-      await say(['Ricevi 5 × Sfera Legame, 3 × Pozione e 2 × Biscotto Salato!']);
+      await say(['Ricevi 5 × Sfera Legame, 3 × Tonico e 2 × Biscotto Salato!']);
       await say(['Con le Sfere puoi chiedere alle creature selvatiche di venire con te. Quelle grigie non ti sentono finché non spezzi la Quiete.', 'Nel menu trovi il Taccuino: segnaci tutto quello che scopri. Tuo nonno faceva così.'], NONNA);
       G.lastHeal = { map: 'approdo', x: 6, y: 6 };
       setGoal('Attraversa le Dune verso il Borgo Mulino'); save(true); return;
@@ -227,7 +227,7 @@ Object.assign(EVENTS, {
     await say(['Aiutoooo!'], { who: '???' });
     const run = walkTo(mira, p.x + 1, p.y, 0.12); await wait(240); walkTo(gl, p.x + 3, p.y, 0.16); await run;
     faceTo(mira, 'left');
-    await say(['Tu! Il mio Plipp è esausto e quel Gloomp grigio non mi molla più!', 'Ti prego, fallo tornare in sé!'], MIRA);
+    await say(['Tu! Il mio Plipp è esausto e quel Fumbo grigio non mi molla più!', 'Ti prego, fallo tornare in sé!'], MIRA);
     await walkTo(mira, p.x - 1, p.y === 8 ? 9 : 8, 0.12, true); faceTo(mira, 'right');
     await walkTo(gl, p.x + 1, p.y, 0.2); faceTo(gl, 'left');
     gl.mood = 'attack'; await wait(300);
@@ -236,7 +236,7 @@ Object.assign(EVENTS, {
     if (res === 'lose') return;
     const m2 = makeEnt({ x: p.x + 1, y: p.y, dir: 'left', spr: charSprite('mira'), face: 'left' });
     world.extra.push(m2);
-    await say(['Wow... il grigio è sparito! Era solo un Gloomp spaventato, in fondo.', `Io sono Mira, apprendista del custode del Faro. Di tuo nonno Orlo, ${G.name}! Lui mi ha insegnato tutto.`], MIRA);
+    await say(['Wow... il grigio è sparito! Era solo un Fumbo spaventato, in fondo.', `Io sono Mira, apprendista del custode del Faro. Di tuo nonno Orlo, ${G.name}! Lui mi ha insegnato tutto.`], MIRA);
     await say([`Quindi il fulmine ha portato a te ${nm(lead())}... che Canto potente! La sento fin qui.`, 'Prendi questo. È il Diapason del Canto del maestro: vibra quando lo avvicini alla Quiete.', 'Con un Canto forte come quello del tuo compagno potresti sciogliere i rovi grigi che bloccano il sentiero!'], MIRA);
     G.flags.eco = true; Sound.sfx('item');
     await say(['Ricevi il Diapason del Canto! Puoi sciogliere i rovi grigi esaminandoli.']);
@@ -262,7 +262,7 @@ Object.assign(EVENTS, {
     await say(['Vuoi svegliarla? Allora ascolta quanto è profondo il suo silenzio.'], VESPER);
     Sound.sfx('thunder'); FX.flash = 0.8; tween(FX, 'flash', 0, 600);
     lum.mood = 'attack'; await wait(500);
-    const res = await battle({ wild: makeMon('lumaris', 16, true), boss: true, noRun: true, noJoin: true });
+    const res = await battle({ wild: makeMon('lumaris', 14, true), boss: true, noRun: true, noJoin: true });
     world.extra = world.extra.filter(e => e !== lum);
     if (res === 'lose') { world.extra = []; return; }
     world.extra.push(lum); lum.grey = false; lum.mood = 'happy';
@@ -323,7 +323,7 @@ Object.assign(EVENTS, {
   async bloccoNord() { Sound.sfx('bump'); await say(['La guardia ti ferma: «Il Passo Brinato è chiuso. Finché il Faro di Ponente tace, la tormenta non si ferma.»']); await stepBack('down'); },
   async casaVela() {
     Sound.sfx('door');
-    if (!G.flags.giftVela) { G.flags.giftVela = true; addItem('antidoto', 3); Sound.sfx('item'); await say(['Una velista ti offre un tè: «Vai nella palude? Prendi questi, là è pieno di creature velenose.»', 'Ricevi 3 × Antidoto!']); }
+    if (!G.flags.giftVela) { G.flags.giftVela = true; addItem('antidoto', 3); Sound.sfx('item'); await say(['Una velista ti offre un tè: «Vai nella palude? Prendi queste, là è pieno di creature velenose.»', 'Ricevi 3 × Erba Pura!']); }
     else await say(['La velista ricuce una vela enorme. «Quando il Faro tornerà, partirò per il giro della costa.»']);
   },
   async capitaneria() {
@@ -413,7 +413,7 @@ Object.assign(EVENTS, {
     if (res !== 'win') return;
     G.flags.ettore2 = true;
     await say(['...Senti. Nel Faro del Gelo ci sono già andato.', 'Quell\'uomo in nero mi ha battuto in tre mosse. Tre! E sul ghiaccio non riuscivo nemmeno a stare in piedi.', 'Sul ghiaccio non puoi fermarti: scivoli fino a che non sbatti. Usa i massi. ...Non che mi importi di te, eh.'], ETTORE);
-    addItem('superpoz', 3); Sound.sfx('item'); await say(['Ettore ti lancia 3 × Superpozione senza guardarti.']);
+    addItem('superpoz', 3); Sound.sfx('item'); await say(['Ettore ti lancia 3 × Gran Tonico senza guardarti.']);
     await walkTo(et, p.x + 10, p.y - 1, 0.12); removeNpc('ettore2'); save(true);
   },
   async bloccoEst() { Sound.sfx('bump'); await say(['Una lastra di ghiaccio grigio chiude la Grotta del Canto. Si scioglierà quando il Faro del Gelo tornerà a cantare.']); await stepBack('left'); },
@@ -425,11 +425,14 @@ Object.assign(EVENTS, {
     faceTo(p, 'up'); await wait(300);
     await say(['Ancora tu. Piccolo Wildling.', 'Bruma ha parlato, vero? Allora sai che non sono io a decidere.'], VESPER);
     await say(['Il mio compagno si chiamava Nimbo. È affondato con la mia barca, nella tempesta.', 'Una voce nella conchiglia mi disse che nel silenzio non avrei più sentito il suo nome. E aveva ragione.', 'Ma ora... ogni Faro che accendi, io lo sento di nuovo. Nimbo. Nimbo. Nimbo.'], VESPER);
-    const res = await battle({ trainer: { name: 'Ser Vesper', look: 'vesper', money: 1400, lose: ['...Basta. Basta così.'], team: [tmon('penombra', 29), tmon('monolito', 28), tmon('ventaglio', 28), tmon('nocthaunt', 30, 'penombra')] } });
+    // se perdi contro il guardiano, al nuovo tentativo non devi rifare la lotta con Vesper
+    const res = G.flags.vesper3win ? 'win' : await battle({ trainer: { name: 'Ser Vesper', look: 'vesper', money: 1400, lose: ['...Basta. Basta così.'], team: [tmon('penombra', 29), tmon('monolito', 28), tmon('ventaglio', 28), tmon('nocthaunt', 29, 'penombra')] } });
     if (res !== 'win') { world.extra = []; return; }
-    await say(['Il guardiano del Gelo spalanca gli occhi grigi dentro la lanterna!']);
+    G.flags.vesper3win = true; save(true);
+    await say(['Il guardiano del Gelo spalanca gli occhi grigi dentro la lanterna!', 'La luce dei Fari già accesi scende su di te: la squadra si riprende!']);
+    healAll(); for (const m of G.party) delete m.status; Sound.sfx('heal');
     g.mood = 'attack';
-    const r2 = await bossFight('emperice', 'monolito', 30);
+    const r2 = await bossFight('emperice', 'monolito', 28);
     if (r2 === 'lose') { world.extra = []; return; }
     g.grey = false; g.mood = 'happy';
     await lightLamp('faro3');
@@ -475,7 +478,7 @@ Object.assign(EVENTS, {
     faceTo(p, 'up'); await wait(400);
     await say(['Nella lanterna dorme un drago immenso, fatto di luce spenta. Il suo respiro è un vento caldo e grigio.', `${nm(k)} lo fissa. Le sue scintille diventano dorate. Lo conosce.`]);
     await folHop('attack', '!'); Sound.sfx('thunder'); FX.flash = 0.9; tween(FX, 'flash', 0, 600); g.mood = 'attack';
-    const r = await bossFight('solvarion', null, 36);
+    const r = await bossFight('solvarion', null, 34);
     if (r === 'lose') { world.extra = []; return; }
     g.grey = false; g.mood = 'happy';
     await lightLamp('faro4');
@@ -554,13 +557,16 @@ Object.assign(EVENTS, {
     await say(['Ma niente più nemmeno risate! Niente canzoni, niente voci, niente Canti!', `${nm(lead())} è nato da un fulmine per far rumore. E noi faremo rumore!`], ME());
     await folHop('attack', '!');
     await say(['Allora fammi vedere quanto è forte il tuo rumore.'], CORALLA);
-    const res = await battle({ trainer: { name: 'Maestra Coralla', look: 'coralla', money: 3000, lose: ['...Il tuo rumore è bellissimo. Come quello di Lunelle.'],
-      team: [tmon('abyssangle', 38, 'penombra'), tmon('reefaria', 38, 'ventaglio'), tmon('crystalwyrm', 39, 'monolito'), tmon('lunaria', 40, 'zampone'), tmon('leviabrand', 41, 'marea')] } });
+    const res = G.flags.coralla9win ? 'win' : await battle({ trainer: { name: 'Maestra Coralla', look: 'coralla', money: 3000, lose: ['...Il tuo rumore è bellissimo. Come quello di Lunelle.'],
+      team: [tmon('abyssangle', 34, 'penombra'), tmon('reefaria', 34, 'silvano'), tmon('crystalwyrm', 35, 'monolito'), tmon('lunaria', 35, 'fornacio'), tmon('leviabrand', 37, 'marea')] } });
     if (res !== 'win') { world.extra = []; return; }
+    G.flags.coralla9win = true; save(true);
     await say(['Coralla cade in ginocchio. Ma dietro di lei, il Faro Zero trema.', 'Umbrathys, mezzo sveglio, spalanca gli occhi: dentro c\'è un silenzio senza fondo.'], CORALLA);
     Sound.sfx('thunder'); FX.flash = 1; FX.flashCol = '#3a2a6a'; tween(FX, 'flash', 0, 900); um.mood = 'attack'; await wait(600); FX.flashCol = '#ffffff';
     await say(['No... si sta svegliando nel dolore! Non così! Non volevo questo!'], CORALLA);
-    const r2 = await bossFight('umbrathys', 'penombra', 44);
+    await say(['Le quattro Note si accendono intorno alla tua squadra e la avvolgono di luce calda.', 'Tutte le tue creature si rimettono in piedi!']);
+    healAll(); for (const m of G.party) delete m.status; Sound.sfx('heal');
+    const r2 = await bossFight('umbrathys', 'penombra', 37);
     if (r2 === 'lose') { world.extra = []; return; }
     // ---- il Quinto Canto ----
     await say(['Umbrathys barcolla, stanco. Le quattro Note si sollevano e brillano intorno a te.']);
