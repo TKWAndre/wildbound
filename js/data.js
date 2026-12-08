@@ -23,12 +23,12 @@ function typeMult(a, d) { return (CHART[a] && CHART[a][d]) ?? 1; }
 
 // p = potenza, a = precisione, eff = effetto di stato, heal/drain = cura, pri = priorità
 const MOVES = {
-  graffio: { n: 'Graffio', t: 'Normale', p: 40, a: 100 },
+  graffio: { n: 'Unghiata', t: 'Normale', p: 40, a: 100 },
   capocciata: { n: 'Capocciata', t: 'Normale', p: 50, a: 95 },
   scatto: { n: 'Scatto', t: 'Normale', p: 45, a: 100, pri: 1, d: 'Colpisce sempre per primo.' },
   ringhio: { n: 'Ringhio', t: 'Normale', p: 0, a: 100, eff: { target: 'foe', stat: 'atk', d: -1 }, d: "Abbassa l'Attacco del nemico." },
   pisolino: { n: 'Pisolino', t: 'Normale', p: 0, a: 100, heal: 0.5, d: 'Recupera metà dei PS.' },
-  sgranocchio: { n: 'Sgranocchio', t: 'Normale', p: 60, a: 100 },
+  sgranocchio: { n: 'Morso Croccante', t: 'Normale', p: 60, a: 100 },
   scossa: { n: 'Scossa', t: 'Tuono', p: 40, a: 100 },
   lampo: { n: 'Lampo', t: 'Tuono', p: 65, a: 95 },
   ecoluce: { n: 'Canto di Luce', t: 'Tuono', p: 80, a: 100, d: "La mossa speciale nata dal Canto del Faro." },
@@ -41,17 +41,17 @@ const MOVES = {
   fumata: { n: 'Fumata', t: 'Fiamma', p: 0, a: 100, eff: { target: 'foe', stat: 'def', d: -1 }, d: 'Abbassa la Difesa del nemico.' },
   vampata: { n: 'Vampata', t: 'Fiamma', p: 65, a: 95 },
   fornace: { n: 'Pugno Fornace', t: 'Fiamma', p: 85, a: 90 },
-  bolla: { n: 'Bolla', t: 'Onda', p: 40, a: 100 },
+  bolla: { n: 'Bollicina', t: 'Onda', p: 40, a: 100 },
   rugiada: { n: 'Rugiada', t: 'Onda', p: 0, a: 100, heal: 0.5, d: 'Recupera metà dei PS.' },
   getto: { n: "Getto d'Acqua", t: 'Onda', p: 65, a: 95 },
   ondanomala: { n: 'Onda Anomala', t: 'Onda', p: 85, a: 90 },
-  raffica: { n: 'Raffica', t: 'Vento', p: 40, a: 100 },
+  raffica: { n: 'Folata', t: 'Vento', p: 40, a: 100 },
   cinguettio: { n: 'Cinguettio', t: 'Vento', p: 0, a: 100, eff: { target: 'foe', stat: 'atk', d: -1 }, d: "Chiacchiere infinite: abbassa l'Attacco." },
   picchiata: { n: 'Picchiata', t: 'Vento', p: 60, a: 95 },
   ventaglio: { n: 'Colpo di Ventaglio', t: 'Vento', p: 80, a: 95 },
-  sassata: { n: 'Sassata', t: 'Roccia', p: 50, a: 95 },
+  sassata: { n: 'Lanciasassi', t: 'Roccia', p: 50, a: 95 },
   indurisci: { n: 'Indurisci', t: 'Roccia', p: 0, a: 100, eff: { target: 'self', stat: 'def', d: 1 }, d: 'Aumenta la propria Difesa.' },
-  frana: { n: 'Frana', t: 'Roccia', p: 75, a: 90 },
+  frana: { n: 'Smottamento', t: 'Roccia', p: 75, a: 90 },
   macigno: { n: 'Pugno Macigno', t: 'Roccia', p: 90, a: 85 },
   bu: { n: 'Bu!', t: 'Ombra', p: 40, a: 100 },
   risatina: { n: 'Risatina', t: 'Ombra', p: 0, a: 100, eff: { target: 'foe', stat: 'def', d: -1 }, d: 'Abbassa la Difesa del nemico.' },
@@ -148,7 +148,7 @@ const SPECIES = {
     talk: ['Le rune di {N} brillano piano quando sei vicino.', '{N} ti protegge dal vento con la sua schiena di pietra.'],
     desc: 'Le rune sul suo corpo raccontano storie più antiche dei Fari.' },
 
-  ombrino: { n: 'Gloomp', t: 'Ombra', art: 'gloomp', stage: 1, h: 34, b: [42, 62, 38, 72], rate: 110, xp: 66, evo: [15, 'penombra'], behave: 'chase',
+  ombrino: { n: 'Fumbo', t: 'Ombra', art: 'gloomp', stage: 1, h: 34, b: [42, 62, 38, 72], rate: 110, xp: 66, evo: [15, 'penombra'], behave: 'chase',
     pal: { b: '#6a4ab8', a: '#ffe66a', e: '#ffe66a' },
     learn: [[1, 'bu'], [1, 'risatina'], [8, 'ombrapugno'], [14, 'scatto']],
     pers: 'Dispettoso', enter: '{N} sghignazza e sparisce... eccolo, era dietro di te!',
@@ -185,9 +185,9 @@ const DEX_ORDER = ['scintillo', 'fulgore', 'tempestra', 'muschio', 'silvano', 't
 
 const ITEMS = {
   sfera: { n: 'Sfera Legame', desc: 'Una sfera di vetro marino. Lanciala a tempo per un legame più forte!', price: 100 },
-  pozione: { n: 'Pozione', desc: 'Ripristina 25 PS di una creatura.', heal: 25, price: 150 },
-  superpoz: { n: 'Super Pozione', desc: 'Ripristina 60 PS di una creatura.', heal: 60, price: 350 },
-  antidoto: { n: 'Antidoto', desc: 'Cura una creatura avvelenata e ripristina 10 PS.', heal: 10, cure: 'psn', price: 120 },
+  pozione: { n: 'Tonico', desc: 'Ripristina 25 PS di una creatura.', heal: 25, price: 150 },
+  superpoz: { n: 'Gran Tonico', desc: 'Ripristina 60 PS di una creatura.', heal: 60, price: 350 },
+  antidoto: { n: 'Erba Pura', desc: 'Cura una creatura avvelenata e ripristina 10 PS.', heal: 10, cure: 'psn', price: 120 },
   biscotto: { n: 'Biscotto Salato', desc: "Ripristina 15 PS e aumenta l'amicizia. Fatto da Nonna Ines.", heal: 15, ami: 6, price: 80 },
 };
 
@@ -204,7 +204,7 @@ const LOOKS = {
   fisher: { h: '#3a7ad9', H: '#2a5aa0', j: '#e8c870', J: '#b89a40', p: '#3a4a6a' },
   hiker: { h: '#a0703a', H: '#704a2a', j: '#d94a3a', J: '#a83a2a', p: '#5a4a3a' },
   miller: { h: '#f4f4f4', H: '#c8c8c8', j: '#6a9a4a', J: '#4a7a3a', p: '#6a5a3a' },
-  nurse: { h: '#ff9ac0', H: '#d96a9a', j: '#ffffff', J: '#e8dde6', p: '#ff9ac0' },
+  nurse: { h: '#7fd0c8', H: '#4fa098', j: '#ffffff', J: '#e8dde6', p: '#ff9ac0' },
 };
 
 // Legenda: . prato  , fiori  g erba alta  T albero  ~ acqua  : sabbia  = sentiero  P pontile

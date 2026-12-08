@@ -161,8 +161,9 @@ function tLogo(t) {
   if (sa > 0) {
     ctx.globalAlpha = sa;
     const sub = 'IL CANTO DEI FARI', sy = y + 13;
-    font(7.5, 800); const sw2 = ctx.measureText(sub).width + 28;
-    ctx.strokeStyle = 'rgba(255,209,102,0.7)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(cx - sw2 / 2 - 14, sy - 2.5); ctx.lineTo(cx - sw2 / 2 + 6, sy - 2.5); ctx.moveTo(cx + sw2 / 2 - 6, sy - 2.5); ctx.lineTo(cx + sw2 / 2 + 14, sy - 2.5); ctx.stroke();
+    // misura il sottotitolo con la stessa spaziatura con cui viene scritto, così le linee non lo tagliano
+    font(7.5, 800); ctx.letterSpacing = '2px'; const sw2 = ctx.measureText(sub).width; ctx.letterSpacing = '0px';
+    ctx.strokeStyle = 'rgba(255,209,102,0.7)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(cx - sw2 / 2 - 26, sy - 2.5); ctx.lineTo(cx - sw2 / 2 - 6, sy - 2.5); ctx.moveTo(cx + sw2 / 2 + 6, sy - 2.5); ctx.lineTo(cx + sw2 / 2 + 26, sy - 2.5); ctx.stroke();
     ctx.letterSpacing = '2px'; txt(sub, cx, sy, 7.5, '#e6dcff', 'center', 800); ctx.letterSpacing = '0px';
     ctx.globalAlpha = 1;
   }

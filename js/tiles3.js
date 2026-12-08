@@ -428,7 +428,7 @@ function drawWorldLow() {
     const arc = Math.sin(p * Math.PI), hop = arc * (run ? 3.2 : 2.2);
     const sq = Math.cos(p * Math.PI * 2); // +1 all'appoggio, -1 a metà salto
     const sw = w + Math.round(sq * (run ? 1.2 : 0.8)), sh = h - Math.round(sq * (run ? 1.2 : 0.8));
-    const flip = (o.mirror ? -1 : 1) * (FACES_RIGHT.has(key) && !o.pose ? -1 : 1);
+    const flip = (o.mirror ? -1 : 1) * (facesRight(key) && !o.pose ? -1 : 1);
     g.save(); g.globalAlpha *= o.alpha ?? 1; g.imageSmoothingEnabled = false;
     g.fillStyle = `rgba(20,10,40,${0.25 - arc * 0.08})`; g.beginPath(); g.ellipse(x, y, Math.max(3, w * 0.34) * (1 - arc * 0.18), 1.6, 0, 0, Math.PI * 2); g.fill();
     g.translate(Math.round(x), Math.round(y - hop * z));

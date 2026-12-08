@@ -130,7 +130,15 @@ class Dialog {
   total() { return this.pages[this.pi].join('').length; }
   update(dt) {
     const adv = anyPress();
-    if (this.ch < this.total()) { this.ch = Math.min(this.total(), this.ch + dt * 70); if (adv) this.ch = this.total(); return; }
+    if (this.ch < this.total()) {
+      if (adv) { this.ch = this.total(); this.pause = 0; return; }
+      // scrittura a 55 lettere al secondo, con piccole pause sulla punteggiatura
+      if (this.pause > 0) { this.pause -= dt; return; }
+      const before = Math.floor(this.ch); this.ch = Math.min(this.total(), this.ch + dt * 55);
+      const c = this.pages[this.pi].join('')[Math.floor(this.ch) - 1];
+      if (Math.floor(this.ch) > before && this.ch < this.total()) this.pause = '.!?…'.includes(c) ? 0.16 : ',:;'.includes(c) ? 0.08 : 0;
+      return;
+    }
     this.hold += dt;
     if (adv || (this.auto && this.hold > this.auto / 1000)) {
       if (adv) Sound.sfx('blip');
@@ -334,7 +342,7 @@ class DexScreen {
     if (G.seen[k]) {
       const g = ctx.createRadialGradient(px0 + 70, 58, 2, px0 + 70, 58, 50); g.addColorStop(0, TYPE_COLORS[D.t] + '55'); g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = g; ctx.fillRect(px0, 10, 140, 76);
-      if (!MONIMG[k]) txt('illustrazione in arrivo', px0 + 70, 56, 6, COL.dim, 'center', 700);
+      if (!MONIMG[k] || MONIMG[k].standin) txt(MONIMG[k] ? 'illustrazione provvisoria' : 'illustrazione in arrivo', px0 + 70, 56, 6, COL.dim, 'center', 700);
       else if (G.caught[k]) drawMon(ctx, k, px0 + 70, 80, 56 / D.h * (D.h > 50 ? 1.1 : 1), { seed: 3 }); else silhouette(k, px0 + 70, 80, 56);
       txt(D.n, px0 + 8, 96, 9, COL.text, 'left', 900);
       const cw0 = chip(D.t, px0 + 8, 106, 5);

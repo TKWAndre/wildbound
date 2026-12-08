@@ -166,7 +166,7 @@ Object.assign(MAPS, {
     signs: { '19,6': 'Palude delle Lanterne — → Faro di Ponente. Attenzione: creature velenose!' },
     items: [{ id: 'a', x: 35, y: 13, item: 'superpoz', qty: 1 }, { id: 'b', x: 2, y: 1, item: 'antidoto', qty: 3 }],
     hidden: [{ id: 'h1', x: 30, y: 2, item: 'sfera', qty: 3 }, { id: 'h2', x: 9, y: 13, item: 'antidoto', qty: 2 }],
-    wild: { max: 6, grey: 0.3, table: [['ombrino', 14, 17, 18], ['zampone', 14, 16, 12], ['svolazzo', 14, 16, 12], ['penombra', 16, 18, 4, 'n']] },
+    wild: { max: 6, grey: 0.3, table: [['ombrino', 14, 17, 18], ['zampone', 14, 16, 12], ['svolazzo', 14, 16, 10], ['silvano', 15, 17, 5], ['marea', 16, 18, 5, 'n'], ['penombra', 16, 18, 4, 'n']] },
     npcs: [
       { id: 'pal1', x: 10, y: 6, dir: 'down', look: 'hiker', name: 'Cercatore Bepi', sight: 2,
         trainer: { name: 'Cercatore Bepi', team: [['ciottolo', 15], ['monolito', 17]], money: 380,
@@ -342,7 +342,7 @@ Object.assign(MAPS, {
     ],
     items: [{ id: 'a', x: 1, y: 11, item: 'superpoz', qty: 2 }, { id: 'b', x: 30, y: 1, item: 'sfera', qty: 5 }, { id: 'c', x: 15, y: 9, item: 'antidoto', qty: 2 }],
     hidden: [{ id: 'h1', x: 2, y: 1, item: 'biscotto', qty: 4 }, { id: 'h2', x: 19, y: 11, item: 'superpoz', qty: 1 }],
-    wild: { max: 6, grey: 0.3, table: [['ciottolo', 24, 27, 18], ['ombrino', 24, 27, 18], ['monolito', 26, 28, 6], ['penombra', 26, 28, 6]] },
+    wild: { max: 6, grey: 0.3, table: [['ciottolo', 24, 27, 16], ['ombrino', 24, 27, 16], ['monolito', 26, 28, 6], ['penombra', 26, 28, 6], ['fornacio', 25, 27, 6]] },
     npcs: [
       { id: 'gr1', x: 18, y: 7, dir: 'left', look: 'hiker', name: 'Speleologo Tito', sight: 3,
         trainer: { name: 'Speleologo Tito', team: [['monolito', 26], ['ciottolo', 25], ['penombra', 26]], money: 520,
@@ -377,7 +377,7 @@ Object.assign(MAPS, {
     triggers: [{ x: 35, y: 12, event: 'incontroElio2', unless: 'elio2' }, { x: 36, y: 12, event: 'incontroElio2', unless: 'elio2' }],
     items: [{ id: 'a', x: 38, y: 1, item: 'superpoz', qty: 2 }, { id: 'b', x: 1, y: 13, item: 'sfera', qty: 5 }],
     hidden: [{ id: 'h1', x: 13, y: 2, item: 'biscotto', qty: 3 }, { id: 'h2', x: 36, y: 6, item: 'superpoz', qty: 1 }],
-    wild: { max: 6, grey: 0.35, table: [['zampone', 28, 31, 16], ['ventaglio', 28, 31, 14], ['monolito', 29, 31, 10], ['penombra', 30, 32, 5]] },
+    wild: { max: 6, grey: 0.35, table: [['zampone', 28, 31, 16], ['ventaglio', 28, 31, 14], ['monolito', 29, 31, 10], ['penombra', 30, 32, 5], ['fornacio', 28, 30, 5], ['silvano', 28, 30, 4]] },
     npcs: [
       { id: 'go1', x: 12, y: 6, dir: 'down', look: 'monk', name: 'Pellegrino Amir', sight: 3,
         trainer: { name: 'Pellegrino Amir', team: [['zampone', 29], ['monolito', 29], ['ventaglio', 30]], money: 560,
@@ -445,10 +445,10 @@ Object.assign(MAPS, {
     mods: [{ flag: 'sigillo', cells: [[23, 4], [24, 4]], t: 'F' }],
     tileEvents: { Q: 'sigillo' },
     items: [{ id: 'a', x: 1, y: 9, item: 'superpoz', qty: 3 }, { id: 'b', x: 26, y: 1, item: 'superpoz', qty: 2 }],
-    wild: { max: 5, grey: 0.5, table: [['penombra', 34, 37, 16], ['ombrino', 33, 36, 14], ['monolito', 34, 37, 8]] },
+    wild: { max: 5, grey: 0.5, table: [['penombra', 31, 34, 16], ['ombrino', 30, 32, 10], ['monolito', 31, 34, 8]] },
     npcs: [
       { id: 'sil8', x: 14, y: 8, dir: 'left', look: 'silente', name: 'Silente', sight: 4,
-        trainer: { name: 'Silente', team: [['penombra', 35, 'grey'], ['monolito', 35, 'grey'], ['fornacio', 35, 'grey']], money: 700,
+        trainer: { name: 'Silente', team: [['penombra', 33, 'grey'], ['monolito', 33, 'grey'], ['fornacio', 33, 'grey']], money: 700,
           intro: ['Laggiù la Maestra sta svegliando Umbrathys. Non puoi più fermarla.'], lose: ['Allora... forse puoi.'],
           after: ['Il vecchio custode è laggiù. Dorme da dieci lune, avvolto nella Quiete.'] } },
     ],
