@@ -10,7 +10,7 @@ const world = { map: null, mapId: null, grid: [], w: 0, h: 0, npcs: [], items: [
 world.player = makeEnt({ x: 0, y: 0, spr: null });
 world.follower = makeEnt({ x: 0, y: 0, isFollower: true });
 
-function tileAt(x, y) { if (x < 0 || y < 0 || x >= world.w || y >= world.h) return world.map && world.map.interior ? 'X' : 'T'; return world.grid[y][x]; }
+function tileAt(x, y) { if (x < 0 || y < 0 || x >= world.w || y >= world.h) return world.map && world.map.interior ? 'X' : (world.map && world.map.edge) || 'T'; return world.grid[y][x]; }
 function wildAt(x, y) { return world.wilds.find(w => w.x === x && w.y === y); }
 function blocked(x, y, self) {
   if (!WALK.has(tileAt(x, y))) return true;
@@ -484,10 +484,13 @@ function drawWorld() {
   drawWorldLow();
   ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, 0, 0, W, H);
   if (world.map.lamp) drawLamp(ox, oy);
+  if (world.map.beforeEnts) world.map.beforeEnts(ox, oy);
   const list = [...world.npcs.map(e => ({ e, k: 'npc' })), ...world.wilds.map(e => ({ e, k: 'wild' })), ...world.extra.map(e => ({ e, k: 'extra' })), { e: world.player, k: 'pl' }];
   const f = world.follower;
   if (followerOn() && !(f.x === world.player.x && f.y === world.player.y && !f.moving)) list.push({ e: f, k: 'fol' });
-  list.sort((a, b) => a.e.py - b.e.py || (a.k === 'pl' ? 1 : -1));
+  // la creatura che segue, se è appena sotto l'eroe, va disegnata dietro: le creature grandi lo coprirebbero
+  const pY = world.player.py, sortY = it => it.k === 'fol' && it.e.py > pY && it.e.py - pY <= TS && Math.abs(it.e.px - world.player.px) < TS ? pY - 0.5 : it.e.py;
+  list.sort((a, b) => sortY(a) - sortY(b) || (a.k === 'pl' ? 1 : -1));
   if (world.egg) drawEgg(ox, oy);
   for (const { e, k } of list) {
     if (e.px + ox < -40 || e.px + ox > W + 40 || e.py + oy < -50 || e.py + oy > H + 30) continue;
@@ -513,6 +516,7 @@ function drawWorld() {
     const tint = world.weather === 'storm' ? '#3a4078' : ph === 'night' ? '#5a5ec0' : world.weather === 'snow' ? '#dde6fa' : ph === 'night' ? '#5a5ec0' : ph === 'dusk' ? '#ffc0a0' : (world.map.dark ? '#c8d8c8' : null);
     if (tint) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = tint; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   } else if (quietLevel() > 0) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#9a96b8'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  if (world.map.afterTint) world.map.afterTint(ox, oy); // luci che non si spengono di notte
   if (world.weather === 'storm') {
     ctx.strokeStyle = 'rgba(190,210,255,0.55)'; ctx.lineWidth = 0.7; ctx.beginPath();
     for (const q of world.particles) if (q.rain) { ctx.moveTo(q.x + ox, q.y + oy); ctx.lineTo(q.x + ox - 2.5, q.y + oy + 9); }
