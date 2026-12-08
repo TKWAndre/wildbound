@@ -591,7 +591,8 @@ function drawBattleHud() {
 // =============================================================
 let EVO = null;
 async function checkEvolutions() {
-  for (const m of G.party) { const sp = SPECIES[m.sp]; if (sp.evo && m.lv >= sp.evo[0] && m.hp > 0) await evolveScene(m, sp.evo[1]); }
+  for (const m of G.party) { const sp = SPECIES[m.sp]; // senza illustrazione della forma evoluta l'evoluzione aspetta (arriverà con il disegno)
+    if (sp.evo && m.lv >= sp.evo[0] && m.hp > 0 && hasArt(sp.evo[1])) await evolveScene(m, sp.evo[1]); }
 }
 async function evolveScene(m, to, o = {}) {
   const prevMode = mode; Sound.play(null);
