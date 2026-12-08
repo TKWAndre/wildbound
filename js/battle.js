@@ -591,7 +591,9 @@ function drawBattleHud() {
 // =============================================================
 let EVO = null;
 async function checkEvolutions() {
-  for (const m of G.party) { const sp = SPECIES[m.sp]; if (sp.evo && m.lv >= sp.evo[0] && m.hp > 0) await evolveScene(m, sp.evo[1]); }
+  for (const m of G.party) { const sp = SPECIES[m.sp]; // senza illustrazione della forma evoluta l'evoluzione aspetta (arriverà con il disegno)
+    if (sp.evo && m.lv >= sp.evo[0] && m.hp > 0 && hasArt(sp.evo[1])
+      && (sp.evo[1] !== 'leviabrand' || G.flags.coralla9win)) await evolveScene(m, sp.evo[1]); } // il campione di Coralla solo dopo averla battuta
 }
 async function evolveScene(m, to, o = {}) {
   const prevMode = mode; Sound.play(null);
@@ -620,7 +622,7 @@ function drawEvo() {
   const D = SPECIES[EVO.show];
   { const gl = ctx.createRadialGradient(W / 2, 92, 4, W / 2, 92, 70), ga = EVO.done ? 0.2 : 0.35 + 0.25 * Math.sin(world.t * 5);
     gl.addColorStop(0, `rgba(255,240,170,${ga})`); gl.addColorStop(1, 'rgba(255,240,170,0)'); ctx.fillStyle = gl; ctx.fillRect(W / 2 - 70, 22, 140, 140); }
-  drawMon(ctx, EVO.show, W / 2, 122, 96 / D.h * (D.stage > 1 ? 1 : 0.85), { tint: EVO.white > 0 ? ['#ffffff', EVO.white] : null, mood: EVO.done ? 'happy' : null, seed: 1 });
+  drawMon(ctx, EVO.show, W / 2, 122, 96 / D.h * [0.8, 0.92, 1.02][D.stage - 1] /* ogni stadio un po' più grande */, { tint: EVO.white > 0 ? ['#ffffff', EVO.white] : null, mood: EVO.done ? 'happy' : null, seed: 1 });
   if (EVO.flash > 0) { ctx.globalAlpha = EVO.flash; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
 }
 

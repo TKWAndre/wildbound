@@ -1,15 +1,17 @@
-# Scontorna tutte le pose grezze: assets/raw/<key>_<pose>.png -> assets/mons/<key>_<pose>.png
+# Scontorna le illustrazioni grezze (creature e pose): assets/raw/<file>.png -> assets/mons/<file>.png
 import sys, os, glob
 from PIL import Image
 from collections import deque
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from defringe import defringe  # bordi puliti, senza alone bianco
-SRC = sys.argv[1] if len(sys.argv) > 1 else 'assets/raw'
-OUT = sys.argv[2] if len(sys.argv) > 2 else 'assets/mons'
-for f in sorted(glob.glob(os.path.join(SRC, '*_*.png'))):
+ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
+SRC = ARGS[0] if len(ARGS) > 0 else 'assets/raw'
+OUT = ARGS[1] if len(ARGS) > 1 else 'assets/mons'
+for f in sorted(glob.glob(os.path.join(SRC, '*.png'))):
     name = os.path.basename(f)
     dst = os.path.join(OUT, name)
-    if os.path.exists(dst) and os.path.getmtime(dst) > os.path.getmtime(f): continue
+    # già scontornata: si rifà solo con --force (un clone di git azzera le date dei file)
+    if os.path.exists(dst) and '--force' not in sys.argv: continue
     im = Image.open(f).convert('RGBA'); w, h = im.size; px = im.load()
     if px[0, 0][3] > 0:
         seen = bytearray(w * h); q = deque()

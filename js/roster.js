@@ -154,7 +154,7 @@ const LINES = [
   ['Onda', 'Bestia', 'roam', [20, 38], ['Splotter', 'Torrentter', 'Tsunotter'], ['Giocoso', 'Sicuro', 'Protettivo'],
     ['Una lontra che gioca con i sassi. Ne ha uno preferito.', 'Nuota controcorrente per allenarsi. Non si stanca mai.', 'Con un colpo di coda solleva onde alte come una casa.'],
     ['cute little blue otter holding a smooth pebble', 'athletic otter with flowing water-patterned fur and a strong tail', 'large heroic otter warrior with a tidal wave crest and shell armor']],
-  ['Onda', 'Acquatico', 'shy', [24], ['Shellby', 'Conchord'], ['Riservato', 'Musicale'],
+  ['Onda', 'Acquatico', 'shy', [18], ['Shellby', 'Conchord'], ['Riservato', 'Musicale'],
     ['Un paguro timido che cambia conchiglia ogni volta che si spaventa.', 'La sua conchiglia a spirale suona melodie quando ci soffia il vento.'],
     ['tiny shy hermit crab with a pastel pink spiral shell', 'large hermit crab living in a giant trumpet-shaped seashell']],
   ['Onda', 'Folletto', 'lazy', [18], ['Puddlop', 'Toadrift'], ['Placido', 'Filosofo'],
@@ -447,8 +447,8 @@ const ROSTER_LINES = []; // chiavi della prima forma di ogni linea, in ordine
 
 // nuove creature nelle zone del Capitolo 1 (compaiono appena esiste la loro illustrazione)
 const EXTRA_WILD = {
-  dune: [['finnip', 3, 5, 14], ['shellby', 3, 5, 12], ['quackle', 3, 5, 14], ['duneskink', 4, 5, 10], ['starfin', 4, 5, 6, 'n']],
-  bosco: [['leafkit', 6, 8, 12], ['acornib', 6, 8, 12], ['snuffle', 6, 8, 10], ['petalyn', 6, 8, 8], ['fungloom', 6, 8, 8], ['glowbug', 6, 8, 8, 'n'], ['nightmoth', 7, 9, 8, 'n'], ['wispette', 7, 9, 6, 'n']],
+  dune: [['finnip', 3, 5, 8], ['shellby', 3, 5, 12], ['quackle', 3, 5, 14], ['duneskink', 4, 5, 10], ['starfin', 4, 5, 6, 'n']],
+  bosco: [['leafkit', 6, 8, 9], ['acornib', 6, 8, 9], ['snuffle', 6, 8, 10], ['petalyn', 6, 8, 8], ['fungloom', 6, 8, 8], ['glowbug', 6, 8, 8, 'n'], ['nightmoth', 7, 9, 8, 'n'], ['wispette', 7, 9, 6, 'n']],
 };
 
 // ---------- mosse di fine gioco per le linee originali (prima si fermavano verso il Lv 19) ----------
