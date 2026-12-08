@@ -22,9 +22,17 @@ const R = require('./playtest_route.js');
   await p.goto(URL); await p.waitForTimeout(2500);
   await p.addScriptTag({ content: fs.readFileSync(path.join(__dirname, 'autopilot.js'), 'utf8') });
   await p.evaluate(R.setup);
+  // --from=N riparte dal salvataggio fatto dopo il passo N-1 (i salvataggi si scrivono in SHOTS)
+  const FROM = +((process.argv.find(a => a.startsWith('--from=')) || '--from=1').slice(7));
+  if (FROM > 1) {
+    const snap = fs.readFileSync(`${SHOTS}/save_${String(FROM - 1).padStart(2, '0')}.json`, 'utf8');
+    await p.evaluate(s => { localStorage.setItem(SAVE_KEY, s); uiStack.length = 0; loadSave(); questMigrate && questMigrate(); startWorld(G.map, G.x, G.y, G.dir); }, snap);
+    await p.waitForTimeout(1500);
+  }
   let ok = 0, fail = 0, n = 0;
   for (const [desc, code, flag] of R.steps) {
     n++;
+    if (n < FROM) continue;
     const before = errors.length, t0 = Date.now();
     let res = 'ok';
     try {
@@ -35,6 +43,7 @@ const R = require('./playtest_route.js');
     if (errs.length && res === 'ok') res = 'errori JS';
     const st = await p.evaluate(() => `${world.mapId} (${world.player && world.player.x},${world.player && world.player.y}) · ${G.party.map(m => SPECIES[m.sp].n + ' ' + m.lv).join(', ')} · obiettivo: ${G.goal}`).catch(() => '?');
     const sec = ((Date.now() - t0) / 1000).toFixed(0);
+    if (res === 'ok') fs.writeFileSync(`${SHOTS}/save_${String(n).padStart(2, '0')}.json`, await p.evaluate(() => { save(true); return localStorage.getItem(SAVE_KEY); }));
     if (res === 'ok') { ok++; console.log(`✓ ${n}. ${desc} [${sec}s] · ${st.split(' · ')[1] || ''}`); }
     else {
       fail++; console.log(`✗ ${n}. ${desc} [${sec}s] → ${res}\n     ${st}`); errs.forEach(e => console.log('     ' + e));

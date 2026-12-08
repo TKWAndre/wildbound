@@ -265,7 +265,7 @@ async function useMove(side, id) {
     dmg = Math.max(1, Math.floor(dmg * stab * eff * mul * (crit ? 1.5 : 1) * (0.85 + Math.random() * 0.15)));
     Sound.sfx(eff > 1 ? 'super' : eff < 1 ? 'weak' : 'hit');
     typeFx(mv.t, tx, ty, eff > 1 || mul > 1.3);
-    B.flash[tSide] = 0.45; B.mood[tSide] = 'hurt';
+    B.flash[tSide] = 0.3; B.mood[tSide] = 'hurt';
     const big = eff > 1 || crit || mul > 1.3;
     let endure = false;
     if (!isAlly && tgt.hp - dmg <= 0 && tgt.hp > 1 && (tgt.ami || 0) >= 180 && Math.random() < 0.2) { endure = true; dmg = tgt.hp - 1; }
@@ -275,7 +275,7 @@ async function useMove(side, id) {
     lungeBack(side);
     if (mv.drain && dmg > 0) { const h = Math.max(1, Math.floor(dmg * mv.drain)); user.hp = Math.min(user.maxhp, user.hp + h); }
     await hpSettle();
-    B.mood[side] = null; setTimeout(() => { if (B) B.mood[tSide] = null; }, 450);
+    B.mood[side] = null; setTimeout(() => { if (B) B.mood[tSide] = null; }, 250);
     if (crit) await bsay('Colpo critico!');
     if (eff > 1) await bsay('È superefficace!'); else if (eff < 1) await bsay('Non è molto efficace...');
     if (mv.drain) await bsay(`${isAlly ? nm(user) : foeName(user)} assorbe energia!`);
@@ -460,7 +460,7 @@ function updateBattle(dt) {
   if (a) B.allyHp = approach(B.allyHp, a.hp, a.maxhp);
   if (f) B.foeHp = approach(B.foeHp, f.hp, f.maxhp);
   for (let i = B.parts.length - 1; i >= 0; i--) { const q = B.parts[i]; q.life -= dt; if (q.life <= 0) { B.parts.splice(i, 1); continue; } q.vy += (q.g || 0) * dt; q.x += q.vx * dt; q.y += q.vy * dt; if (!q.g) { q.vx *= 0.95; q.vy *= 0.95; } if (q.rot !== undefined) q.rot += dt * 8; }
-  for (let i = B.pops.length - 1; i >= 0; i--) { const q = B.pops[i]; q.t += dt; if (q.t > 1.1) B.pops.splice(i, 1); }
+  for (let i = B.pops.length - 1; i >= 0; i--) { const q = B.pops[i]; q.t += dt; if (q.t > 0.85) B.pops.splice(i, 1); }
   for (let i = B.bolts.length - 1; i >= 0; i--) { B.bolts[i].t -= dt; if (B.bolts[i].t <= 0) B.bolts.splice(i, 1); }
 }
 function drawBattleBg() {
@@ -549,8 +549,8 @@ function drawBattle() {
   ctx.globalAlpha = 1;
   ctx.restore();
   for (const q of B.pops) {
-    const k = q.t / 1.1, s = q.t < 0.12 ? 0.6 + q.t / 0.12 * 0.6 : 1.2 - Math.min(0.2, (q.t - 0.12));
-    ctx.globalAlpha = 1 - Math.max(0, (k - 0.7) / 0.3);
+    const k = q.t / 0.85, s = q.t < 0.12 ? 0.6 + q.t / 0.12 * 0.6 : 1.2 - Math.min(0.2, (q.t - 0.12));
+    ctx.globalAlpha = 1 - Math.max(0, (k - 0.45) / 0.55);
     txtO(q.text, q.x, q.y - q.t * 14, q.sz * s, q.col, 'center', 900, COL.ink, 2.6);
     ctx.globalAlpha = 1;
   }

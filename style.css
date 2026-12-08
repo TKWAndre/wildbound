@@ -46,7 +46,8 @@ body:not([data-ui="world"]) #menu { opacity: 0; pointer-events: none; }
 body[data-ui="dialog"] #dpad, body[data-ui="battle"] #dpad { opacity: .18; }
 body[data-ui="dialog"] #ab, body[data-ui="battle"] #ab { opacity: .22; }
 /* titolo, creazione dell'eroe e Archivio si usano toccando lo schermo: niente comandi sopra */
-body[data-ui="touch"] #dpad, body[data-ui="title"] #dpad, body[data-ui="touch"] #ab, body[data-ui="title"] #ab { opacity: 0; pointer-events: none; }
+body[data-ui="touch"] #dpad, body[data-ui="title"] #dpad, body[data-ui="touch"] #ab, body[data-ui="title"] #ab,
+body[data-ui="battlemenu"] #dpad, body[data-ui="battlemenu"] #ab { opacity: 0; pointer-events: none; }
 .pill.on { transform: scale(.92); }
 /* computer senza touch: nascondi i comandi su schermo */
 @media (hover: hover) and (pointer: fine) { #controls { display: none; } }

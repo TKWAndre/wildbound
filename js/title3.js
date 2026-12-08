@@ -215,7 +215,7 @@ class TitleMenu {
       if (it.sub) txt(it.sub, x + r.w / 2, y + 17.5, 5.5, sel ? '#7ff0ff' : '#9a92c0', 'center', 700);
       ctx.globalAlpha = 1;
     });
-    txt('▲▼ scegli · A conferma', W * 0.5, H - 5, 5.5, 'rgba(255,255,255,0.45)', 'center', 700);
+    txt(IS_TOUCH ? 'tocca per scegliere' : '▲▼ scegli · A conferma', W * 0.5, H - 5, 5.5, 'rgba(255,255,255,0.45)', 'center', 700);
   }
 }
 function drawCreditsCard() {

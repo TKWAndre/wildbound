@@ -72,7 +72,7 @@ module.exports = {
     ['Cuore del Faro Zero: Coralla e Umbrathys', `${boost} await travel('cuore'); await walk((x, y) => y === 7 && MAPS.cuore.triggers.some(t => t.x === x && t.y === y), 'trigger finale');`, 'fine'],
     // ---- dopo il finale ----
     ['Il nuovo Rito: uovo da Coralla', `await travel('approdo'); ${door('portaMaree')} await talk('coralla3');`, 'uovaRito'],
-    ['Leggendario Solvarion nella lanterna', `${boost} await travel('faro4top'); { const [x, y] = ${tiles('Y')}[0]; await use(x, y); }`, 'vinto_solvarion|riposo_solvarion'],
-    ['Leggendario Umbrathys nel Faro Zero', `${boost} await travel('cuore'); { const [x, y] = ${tiles('Y')}[0]; await use(x, y); }`, 'vinto_umbrathys|riposo_umbrathys'],
+    ['Leggendario Solvarion nella lanterna', `${boost} await travel('approdo'); await talk('remo'); await travel('faro4top'); { const [x, y] = ${tiles('Y')}[0]; await use(x, y); }`, 'vinto_solvarion|riposo_solvarion'],
+    ['Leggendario Umbrathys nel Faro Zero', `${boost} await travel('porto'); await talk('remoP'); await travel('approdo'); ${door('portaMaree')} await travel('cuore'); { const [x, y] = ${tiles('Y')}[0]; await use(x, y); }`, 'vinto_umbrathys|riposo_umbrathys'],
   ],
 };
