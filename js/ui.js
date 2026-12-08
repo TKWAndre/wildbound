@@ -281,7 +281,7 @@ class Summary extends Card {
     txt('Esp.', x + 82, 31, 6.5, COL.dim); txt(`${Math.max(0, e1 - m.exp)} al prossimo`, x + w - 8, 31, 6, COL.text, 'right');
     rr(x + 82, 35, w - 90, 3, 1.5); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fill();
     rr(x + 82, 35, Math.max(1, (w - 90) * clamp((m.exp - e0) / (e1 - e0), 0, 1)), 3, 1.5); ctx.fillStyle = COL.exp; ctx.fill();
-    if (D.evo) txt(`Si evolve al Lv ${D.evo[0]}`, x + 82, 50, 6, COL.accent, 'left', 700);
+    if (D.evo && hasArt(D.evo[1])) txt(`Si evolve al Lv ${D.evo[0]}`, x + 82, 50, 6, COL.accent, 'left', 700);
     txt('Mosse', x, 72, 7.5, COL.gold, 'left', 800);
     m.moves.forEach((id, i) => {
       const mv = MOVES[id], y = 76 + i * 24;

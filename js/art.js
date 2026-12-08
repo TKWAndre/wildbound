@@ -6,7 +6,7 @@
 const OUTL = '#1a1426';
 // verso cui guarda l'illustrazione originale (il gioco assume "sinistra")
 const FACES_RIGHT = new Set(['scintillo', 'fulgore', 'tempestra', 'ventaglio', 'zampone', 'silvano', 'penombra']);
-const FLOATERS = new Set(['ombrino', 'penombra', 'lumaris', 'gocciola']);
+const FLOATERS = new Set(['ombrino', 'penombra', 'lumaris', 'gocciola', 'finnip']);
 // leggendari senza illustrazione propria: [creatura da cui prendere il disegno, rotazione del colore]
 const ART_STANDIN = {
   solvarion: ['tempestra', 195, 0.2, 1.9], umbrathys: ['penombra', 335, -0.06, 1],
@@ -14,8 +14,8 @@ const ART_STANDIN = {
   emperice: ['ventaglio', 30, 0.28, 0.7], nocthaunt: ['penombra', 300, -0.12, 1.2], leviabrand: ['marea', 320, -0.12, 1.3],
   abyssangle: ['gocciola', 25, -0.32, 1.1], reefaria: ['silvano', 120, 0.05, 1.1], crystalwyrm: ['monolito', 200, 0.12, 1.4], lunaria: ['zampone', 230, 0.22, 0.55],
   // evoluzioni delle creature delle prime zone, finché non arriva il loro disegno
-  finlance: ['finnip', -25, -0.14, 1.25], conchord: ['shellby', 25, -0.12, 1.15], bloomira: ['petalyn', 10, -0.05, 1.35],
-  verdivix: ['leafkit', 0, -0.12, 1.35], silvanox: ['leafkit', 10, -0.26, 1.2], oakernut: ['acornib', 0, -0.15, 1.2], oakenguard: ['acornib', 8, -0.3, 1.1],
+  finlance: ['finnip', -25, -0.14, 1.25], conchord: ['shellby', -45, -0.05, 1.2], bloomira: ['petalyn', 290, 0.02, 1.3],
+  verdivix: ['leafkit', -18, -0.06, 1.4], silvanox: ['leafkit', 35, -0.12, 1.15], oakernut: ['acornib', -15, -0.08, 1.25], oakenguard: ['acornib', 20, -0.15, 1.0],
 };
 const MONIMG = {};
 // pose (illustrazioni dedicate, se presenti): attack, back, sleep, poison, weak, fainted
@@ -25,7 +25,7 @@ const ART_FILES = (typeof ART_MANIFEST !== 'undefined') ? new Set(ART_MANIFEST) 
 // le varianti provvisorie guardano e fluttuano come la creatura da cui prendono il disegno
 const artBase = k => (MONIMG[k] && MONIMG[k].standin && ART_STANDIN[k]) ? ART_STANDIN[k][0] : k;
 const facesRight = k => FACES_RIGHT.has(artBase(k));
-const hasArt = k => !ART_FILES || ART_FILES.has(k) || k in ART_STANDIN;
+const hasArt = k => !ART_FILES || ART_FILES.has(k) || (k in ART_STANDIN && ART_FILES.has(ART_STANDIN[k][0]));
 function loadMonImages(keys) {
   keys = keys.filter(k => !ART_FILES || ART_FILES.has(k));
   return Promise.all(keys.map(k => new Promise(res => {
@@ -61,9 +61,11 @@ function drawMon(g, key, x, y, sc, o = {}) {
   const H0 = D.h * sc * 1.18; if (H0 < 1) return;
   const alpha = o.alpha ?? 1;
   const W0 = M ? H0 * M.w / M.h : H0 * 0.8;
+  const floats = FLOATERS.has(artBase(key));
   if (o.shadow !== false) {
+    const shr = floats ? 0.8 : 1; // chi fluttua lascia un'ombra più piccola
     g.save(); g.globalAlpha *= alpha; g.fillStyle = 'rgba(20,10,40,0.25)';
-    g.beginPath(); g.ellipse(x, y, Math.min(W0 * 0.42, H0 * 0.55), H0 * 0.08, 0, 0, Math.PI * 2); g.fill(); g.restore();
+    g.beginPath(); g.ellipse(x, y, Math.min(W0 * 0.42, H0 * 0.55) * shr, H0 * 0.08 * shr, 0, 0, Math.PI * 2); g.fill(); g.restore();
   }
   if (!M) { // immagine non ancora caricata
     g.save(); g.globalAlpha *= alpha * 0.4; g.fillStyle = TYPE_COLORS[D.t] || '#888'; g.beginPath(); g.ellipse(x, y - H0 / 2, W0 / 3, H0 / 2.4, 0, 0, Math.PI * 2); g.fill(); g.restore();
@@ -73,7 +75,7 @@ function drawMon(g, key, x, y, sc, o = {}) {
   let sx = 1, sy = 1, dx = 0, dy = 0, rot = 0;
   const br = Math.sin(lazy ? ph * 0.45 : ph) * (lazy ? 0.035 : 0.022);
   sy += br; sx -= br * 0.6;
-  if (FLOATERS.has(artBase(key))) dy -= (Math.sin(t * 1.6 + seed) * 0.5 + 0.5) * H0 * 0.06;
+  if (floats) dy -= H0 * 0.05 + (Math.sin(t * 1.6 + seed) * 0.5 + 0.5) * H0 * 0.06; // sempre staccato da terra
   if (mood === 'happy') { const h = Math.abs(Math.sin(t * 7 + seed)); dy -= h * H0 * 0.07; sy += (1 - h) * 0.03; sx -= (1 - h) * 0.03; }
   if (mood === 'attack') { rot = -0.07; dx -= H0 * 0.05; sy -= 0.02; }
   if (mood === 'hurt') { dx += Math.sin(t * 60) * H0 * 0.03; rot = 0.06; }
@@ -171,6 +173,7 @@ function drawPixelMon(g, key, x, y, o = {}) {
   else if (o.mood === 'sleep') { if (n >= 2) { sw = w + 1; sh = h - 1; } }
   else if (o.mood === 'happy') { dy = n % 2 ? -3 : 0; }
   else if (n === 3) { sw = w + 1; sh = h - 1; }
+  if (FLOATERS.has(artBase(key))) dy -= 2 + (n % 2);
   const flip = (o.mirror ? -1 : 1) * (facesRight(key) && !o.pose ? -1 : 1);
   g.save(); g.globalAlpha *= o.alpha ?? 1; g.imageSmoothingEnabled = false;
   g.fillStyle = 'rgba(20,10,40,0.25)'; g.beginPath(); g.ellipse(x, y, Math.max(3, w * 0.34), 1.6, 0, 0, Math.PI * 2); g.fill();
