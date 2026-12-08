@@ -1,0 +1,136 @@
+'use strict';
+// =============================================================
+//  DOPO IL FINALE — Isola del Canto
+//  Si raggiunge con la barca di Remo dopo il Faro Zero. Tre rivincite (Mira, Ettore, Elio)
+//  e, sulla cima, la Custode Selene: chi la batte diventa "Voce dell'Isola".
+// =============================================================
+// la Custode: capelli lunghi argento, abito blu notte con bordi d'oro
+Object.assign(PEOPLE, {
+  selene: { kind: 'pix', hair: 'long', body: 'dress', pal: { h: '#eef0fa', H: '#b8bcd8', s: '#f2d2b8', S: '#d4a88e', e: '#2a3050', j: '#33427e', J: '#222d5a', t: '#e8c870', p: '#222d5a', P: '#18204a', q: '#3a2a4a' } },
+});
+const SELENE = { who: 'Custode Selene', face: { look: 'selene' } };
+
+// creature dell'isola: forme forti; le evoluzioni con disegno provvisorio compaiono solo qui
+EXTRA_WILD.isola = [['finlance', 38, 41, 8], ['conchord', 38, 41, 7], ['verdivix', 38, 41, 7], ['oakernut', 38, 41, 7], ['bloomira', 39, 42, 5, 'n']];
+
+MAPS.isola = {
+  name: 'Isola del Canto', music: 'route', bg: 'beach',
+  tiles: [
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'TTTTTTTTTTTr,,,,,,,,rTTTTTTTTTTT',
+    'TTTTTTTTTTr,,......,,rTTTTTTTTTT',
+    'TTTggggTTT,,......S.,,TTTggggTTT',
+    'Tggggggg~~.....==.....~~gggggggT',
+    'Tggg..~~~~.....==.....~~~~..gggT',
+    'T....~~~~......==......~~~~....T',
+    'T..r..~~..ggg..==..ggg..~~..r..T',
+    'T.....gggggggg.==.gggggggg.....T',
+    'T..TT.gggggggg.==.gggggggg.TT..T',
+    'T..TT..........==..........TT..T',
+    'T.ggggg....r...==...r....ggggg.T',
+    'T.ggggg........==........ggggg.T',
+    'T::::::::::::::==::::::::::::::T',
+    'T::::::::::::::::::::::::::::::T',
+    '~~~~~~~~~~~~~PPP~~~~~~~~~~~~~~~~',
+    '~~~~~~~~~~~~~PPP~~~~~~~~~~~~~~~~',
+    '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+  ],
+  warps: [],
+  landing: { x: 14, y: 15 }, // si arriva in barca
+  enter: 'arrivoIsola',
+  signs: { '18,3': 'Rovine del Faro del Canto — "Qui i guardiani imparavano a cantare con il mare."' },
+  items: [{ id: 'a', x: 2, y: 5, item: 'superpoz', qty: 3 }, { id: 'b', x: 29, y: 4, item: 'sfera', qty: 5 }],
+  hidden: [{ id: 'h1', x: 2, y: 10, item: 'superpoz', qty: 2 }, { id: 'h2', x: 29, y: 10, item: 'biscotto', qty: 5 }],
+  wild: { max: 6, grey: 0, table: [['monolito', 40, 43, 12], ['ventaglio', 40, 43, 12], ['zampone', 40, 43, 12], ['silvano', 41, 44, 8], ['marea', 41, 44, 8], ['fornacio', 41, 44, 6], ['penombra', 41, 44, 10, 'n']] },
+  npcs: [
+    { id: 'remoI', x: 13, y: 16, dir: 'up', look: 'fisher', name: 'Pescatore Remo', event: 'barca' },
+    { id: 'cura', x: 18, y: 13, dir: 'down', look: 'nurse', name: 'Infermiera Corallina', event: 'curaIsola' },
+    { id: 'miraI', x: 12, y: 11, dir: 'right', look: 'mira', name: 'Mira',
+      trainer: { name: 'Mira', money: 2400, team: [['ventaglio', 44], ['zampone', 44], ['marea', 46]],
+        intro: ['Lo sapevo che ti avrei trovato qui!', 'Mi alleno su quest\'isola da quando è finito tutto. Facciamo vedere al mare come cantiamo?'],
+        lose: ['Ah! Ancora una volta. Ma sto migliorando, vero?'],
+        after: ['Selene, sulla cima, è la custode dell\'isola. Dice che non ha mai perso.', 'Ettore ed Elio sono già qui: battili tutti e due, poi va\' da lei.'] } },
+    { id: 'ettoreI', x: 20, y: 7, dir: 'left', look: 'ettore', name: 'Ettore',
+      trainer: { name: 'Ettore', money: 2600, team: [['monolito', 45], ['ventaglio', 45], ['fornacio', 47]],
+        intro: ['Tu! Stavolta niente scuse: il mio Forjaxx si è allenato nella lava della Gola!'],
+        lose: ['Ancora?! ...Va bene. Sei forte. Contento?'],
+        after: ['La prossima volta vinco io. Forse. Probabilmente. Ci provo, ecco.'] } },
+    { id: 'elioI', x: 10, y: 6, dir: 'right', look: 'elio', name: 'Elio',
+      trainer: { name: 'Elio', money: 2600, team: [['monolito', 45], ['penombra', 46], ['silvano', 47]],
+        intro: ['Ciao. Sono venuto qui per... ricominciare. Senza la Maestra, senza promesse.', 'Vuoi vedere quanto sono cambiato?'],
+        lose: ['Ho perso. Ma stavolta mi sono divertito. È strano, vero?'],
+        after: ['Coralla mi scrive ogni settimana. Dice che le maree del sud sono bellissime.'] } },
+    { id: 'selene', x: 15, y: 2, dir: 'down', look: 'selene', name: 'Custode Selene', event: 'custodeIsola' },
+  ],
+};
+const ISOLA_RIVALI = ['miraI', 'ettoreI', 'elioI'];
+const isolaRivaliBattuti = () => ISOLA_RIVALI.filter(id => G.flags[`tr_isola_${id}`]).length;
+
+Object.assign(EVENTS, {
+  async arrivoIsola() {
+    if (G.flags.isola1) return; G.flags.isola1 = true;
+    await say(['L\'Isola del Canto. Qui, dicono, i guardiani dei Fari imparavano a cantare con il mare.', 'Sulla cima ci sono le rovine di un faro antico. Qualcuno ti osserva da lassù.']);
+    setGoal('Isola del Canto: batti Mira, Ettore ed Elio, poi sfida la Custode sulla cima'); save(true);
+  },
+  async curaIsola() {
+    const N = { who: 'Infermiera Corallina', face: { look: 'nurse' } };
+    await say(['Mi hanno mandata dal Centro Cura di Ponente: qui si lotta tanto!', 'Lascia che curi la tua squadra.'], N);
+    await fadeTo(0.7, 250); for (let i = 0; i < 3; i++) { Sound.sfx('heal'); await wait(260); } healAll(); for (const m of G.party) delete m.status; await fadeTo(0, 250);
+    G.lastHeal = { map: 'isola', x: 18, y: 14 };
+    await say(['Ecco fatto, tutti in piena forma!'], N);
+  },
+  async custodeIsola() {
+    if (G.flags.isolaCampione) {
+      await say(['Il mare ti riconosce, Voce dell\'Isola. Torna quando vuoi: le mie creature ti aspettano per una rivincita.'], SELENE);
+      const i = await openUI(new Menu([{ label: 'Rivincita' }, { label: 'Un\'altra volta' }], { title: 'Lottare di nuovo?', w: 120, x: () => W / 2 - 60, y: () => 30 }));
+      if (i === 0) await seleneLotta(true);
+      return;
+    }
+    const n = isolaRivaliBattuti();
+    if (n < 3) {
+      await say([`Sei ${gx('arrivato', 'arrivata')} fin quassù... ma il canto si impara insieme.`, `Prima misurati con i tuoi amici sull'isola: hai vinto ${n} sfide su 3.`], SELENE);
+      return;
+    }
+    await say(['Ho visto le tue lotte dalle rovine. Hai accordato il tuo canto con quello di Mira, di Ettore, di Elio.', 'Io custodisco quest\'isola da prima che Coralla nascesse. Mostrami la tua voce più forte.'], SELENE);
+    await seleneLotta(false);
+  },
+});
+async function seleneLotta(rivincita) {
+  const lv = rivincita ? 4 : 0;
+  const res = await battle({ trainer: { name: 'Custode Selene', look: 'selene', money: rivincita ? 3000 : 5000, lose: ['Che voce... il mare canta per te.'],
+    team: [tmon('zampone', 48 + lv), tmon('ventaglio', 49 + lv), tmon('emperice', 50 + lv, 'ventaglio'), tmon('crystalwyrm', 50 + lv, 'monolito'), tmon('marea', 52 + lv)] } });
+  if (res !== 'win') return;
+  if (rivincita) { await say(['Ancora più forte di prima. Grazie per la lotta.'], SELENE); save(true); return; }
+  G.flags.isolaCampione = true;
+  await say(['Il Faro del Canto non si accende da cento anni. Ma stasera, per te, canterà.']);
+  Sound.sfx('sing'); await fadeTo(0.6, 500); await wait(600); await fadeTo(0, 500);
+  await say(['Da oggi sei la Voce dell\'Isola. Prendi questi: ti serviranno per completare l\'Archivio.'], SELENE);
+  addItem('superpoz', 10); addItem('sfera', 20); Sound.sfx('item');
+  await say(['Ricevi 10 × Gran Tonico e 20 × Sfera Legame!']);
+  setGoal('Completa l\'Archivio: tante creature ti aspettano'); save(true);
+}
+
+// la barca di Remo porta anche all'isola, dopo il finale
+(function () {
+  const base = EVENTS.barca;
+  EVENTS.barca = async function (npc) {
+    if (!G.flags.fine) return base(npc);
+    const REMO_ = { who: 'Pescatore Remo', face: { look: 'fisher' } };
+    if (!G.flags.isolaRemo) { G.flags.isolaRemo = true; await say(['Ora che il golfo canta, posso portarti anche all\'Isola del Canto!', 'Nonno Orlo dice che da ragazzo si allenava lassù.'], REMO_); }
+    const dests = [{ id: 'approdo', label: 'Approdo Salino', x: 19, y: 11 }, { id: 'porto', label: 'Porto di Ponente', x: 10, y: 14 }, { id: 'isola', label: 'Isola del Canto', x: 14, y: 15 }].filter(d => d.id !== world.mapId);
+    const i = await openUI(new Menu([...dests.map(d => ({ label: d.label })), { label: 'Resto qui' }], { title: 'Dove andiamo?', w: 130, x: () => W / 2 - 65, y: () => 30 }));
+    if (i < 0 || i >= dests.length) return;
+    const d = dests[i];
+    await fadeTo(1, 400); Sound.sfx('whoosh');
+    world.banner = null; await wait(500);
+    loadMap(d.id, d.x, d.y, 'up'); world.banner = { text: world.map.name, t: 2.6 }; save(true);
+    await fadeTo(0, 400);
+    if (world.map.enter && EVENTS[world.map.enter]) await EVENTS[world.map.enter]();
+  };
+})();
+// Nonno Orlo, a casa, racconta dell'isola
+{
+  const o = MAPS.approdo.npcs.find(n => n.id === 'orlo');
+  if (o) { o.flag = 'isolaCampione'; o.text = [...o.text, 'Quando vorrai, fatti portare da Remo all\'Isola del Canto. Io ci ho imparato a cantare.'];
+    o.text2 = ['Voce dell\'Isola! Selene non perdeva una lotta da quando avevo i capelli neri.', 'Il mare porta via, il mare riporta. E a te ha portato una voce grande.']; }
+}

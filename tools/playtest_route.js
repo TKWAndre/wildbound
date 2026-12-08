@@ -74,5 +74,9 @@ module.exports = {
     ['Il nuovo Rito: uovo da Coralla', `await travel('approdo'); ${door('portaMaree')} await talk('coralla3');`, 'uovaRito'],
     ['Leggendario Solvarion nella lanterna', `${boost} await travel('approdo'); await talk('remo'); await travel('faro4top'); { const [x, y] = ${tiles('Y')}[0]; await use(x, y); }`, 'vinto_solvarion|riposo_solvarion'],
     ['Leggendario Umbrathys nel Faro Zero', `${boost} await travel('porto'); await talk('remoP'); await travel('approdo'); ${door('portaMaree')} await travel('cuore'); { const [x, y] = ${tiles('Y')}[0]; await use(x, y); }`, 'vinto_umbrathys|riposo_umbrathys'],
+    // ---- Isola del Canto ----
+    ['In barca all\'Isola del Canto', `${boost} await travel('approdo'); BOT.choose.unshift({ re: /^Dove andiamo/, i: t => t.items.findIndex(x => x.label === 'Isola del Canto') }); try { await talk('remo'); } finally { BOT.choose.shift(); }`, 'isola1'],
+    ['Isola: rivincite con Mira, Ettore ed Elio', `${boost} for (const id of ['miraI', 'ettoreI', 'elioI']) await talk(id);`, 'tr_isola_miraI'],
+    ['Isola: la Custode Selene', `${boost} await talk('selene');`, 'isolaCampione'],
   ],
 };

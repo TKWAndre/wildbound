@@ -1,7 +1,7 @@
 // node tools/validate.js — controlla mappe e collegamenti
 const fs = require('fs'); const vm = require('vm');
 const ctx = {}; vm.createContext(ctx); const rd = f => fs.readFileSync(__dirname + '/../js/' + f, 'utf8');
-vm.runInContext(rd('data.js') + rd('roster.js') + ';const rowCells = (y, x0, x1) => Array.from({ length: x1 - x0 + 1 }, (_, i) => [x0 + i, y]);' + rd('maps2.js') + ';const FEMALE=new Set();const EVENTS={};let battle=()=>{};let loadMap=()=>{};class Notebook{};' + rd('quests.js') + ';this.MAPS=MAPS;this.SPECIES=SPECIES;this.MOVES=MOVES;this.ITEMS=ITEMS;', ctx);
+vm.runInContext(rd('data.js') + rd('roster.js') + ';const rowCells = (y, x0, x1) => Array.from({ length: x1 - x0 + 1 }, (_, i) => [x0 + i, y]);' + rd('maps2.js') + ';const FEMALE=new Set();const EVENTS={};let battle=()=>{};let loadMap=()=>{};class Notebook{};' + rd('quests.js') + rd('isola.js') + ';this.MAPS=MAPS;this.SPECIES=SPECIES;this.MOVES=MOVES;this.ITEMS=ITEMS;', ctx);
 const { MAPS, SPECIES, MOVES, ITEMS } = ctx; let err = 0; const E = m => { err++; console.log('✗ ' + m); };
 const WALK = new Set(['.', ',', 'g', '=', ':', 'F', 'M', 'P', 'E', 'I', 'u']);
 for (const [id, M] of Object.entries(MAPS)) {
@@ -18,13 +18,13 @@ for (const [id, M] of Object.entries(MAPS)) {
   for (const n of M.npcs || []) if (n.trainer) for (const [s, , , fb] of n.trainer.team) if (fb && !SPECIES[fb]) E(`${id} ${n.id} ripiego ${fb}`); else if (!SPECIES[s]) E(`${id} ${n.id} specie ${s}`);
   if (M.wild) for (const [s] of M.wild.table) if (!SPECIES[s]) E(`${id} selvatico ${s}`);
   // raggiungibilità dal primo warp (senza attraversare i rovi)
-  const start = (M.warps || [])[0]; if (!start || M.puzzle) continue;
+  const start = (M.warps || [])[0] || M.landing; if (!start || M.puzzle) continue;
   const seen = new Set(), q = [[start.x, start.y]];
   const npcAt = (x, y) => (M.npcs || []).some(n => n.x === x && n.y === y && !n.wander);
   while (q.length) { const [x, y] = q.pop(), k = x + ',' + y; if (seen.has(k) || !walk(x, y) || npcAt(x, y)) continue; seen.add(k); q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
   const reach = (x, y) => seen.has(x + ',' + y);
   const hasB = M.tiles.some(r => r.includes('b'));
-  for (const wp of M.warps) { const ok = reach(wp.x, wp.y); if (hasB && wp.to === 'borgo') { if (ok) E(`${id}: uscita verso borgo raggiungibile SENZA sciogliere i rovi`); } else if (!ok) E(`${id}: warp ${wp.x},${wp.y} irraggiungibile`); }
+  for (const wp of M.warps || []) { const ok = reach(wp.x, wp.y); if (hasB && wp.to === 'borgo') { if (ok) E(`${id}: uscita verso borgo raggiungibile SENZA sciogliere i rovi`); } else if (!ok) E(`${id}: warp ${wp.x},${wp.y} irraggiungibile`); }
   for (const d of M.doors || []) if (![[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dx, dy]) => reach(d.x + dx, d.y + dy))) E(`${id}: porta ${d.x},${d.y} irraggiungibile`);
   for (const it of [...(M.items || []), ...(M.hidden || [])]) if (!reach(it.x, it.y) && !hasB) E(`${id}: oggetto ${it.id} irraggiungibile`);
 }
