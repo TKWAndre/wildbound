@@ -484,6 +484,7 @@ function drawWorld() {
   drawWorldLow();
   ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, 0, 0, W, H);
   if (world.map.lamp) drawLamp(ox, oy);
+  if (world.map.beforeEnts) world.map.beforeEnts(ox, oy);
   const list = [...world.npcs.map(e => ({ e, k: 'npc' })), ...world.wilds.map(e => ({ e, k: 'wild' })), ...world.extra.map(e => ({ e, k: 'extra' })), { e: world.player, k: 'pl' }];
   const f = world.follower;
   if (followerOn() && !(f.x === world.player.x && f.y === world.player.y && !f.moving)) list.push({ e: f, k: 'fol' });
@@ -515,6 +516,7 @@ function drawWorld() {
     const tint = world.weather === 'storm' ? '#3a4078' : ph === 'night' ? '#5a5ec0' : world.weather === 'snow' ? '#dde6fa' : ph === 'night' ? '#5a5ec0' : ph === 'dusk' ? '#ffc0a0' : (world.map.dark ? '#c8d8c8' : null);
     if (tint) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = tint; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   } else if (quietLevel() > 0) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#9a96b8'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  if (world.map.afterTint) world.map.afterTint(ox, oy); // luci che non si spengono di notte
   if (world.weather === 'storm') {
     ctx.strokeStyle = 'rgba(190,210,255,0.55)'; ctx.lineWidth = 0.7; ctx.beginPath();
     for (const q of world.particles) if (q.rain) { ctx.moveTo(q.x + ox, q.y + oy); ctx.lineTo(q.x + ox - 2.5, q.y + oy + 9); }

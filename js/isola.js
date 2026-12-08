@@ -6,7 +6,7 @@
 // =============================================================
 // la Custode: capelli lunghi argento, abito blu notte con bordi d'oro
 Object.assign(PEOPLE, {
-  selene: { kind: 'pix', hair: 'long', body: 'dress', hd: { from: 'coralla', xf: { h: 215, s: 0.55, l: 1.05 } }, pal: { h: '#c9c6ee', H: '#8d88c4', c: '#e8c870', s: '#f2d2b8', S: '#d4a88e', e: '#2a3050', j: '#33427e', J: '#222d5a', t: '#e8c870', p: '#222d5a', P: '#18204a', q: '#3a2a4a' } },
+  selene: { kind: 'pix', hair: 'long', body: 'dress', hd: { from: 'coralla', xf: { h: 225, s: 0.95, l: 1.05 } }, pal: { h: '#c9c6ee', H: '#8d88c4', c: '#e8c870', s: '#f2d2b8', S: '#d4a88e', e: '#2a3050', j: '#33427e', J: '#222d5a', t: '#e8c870', p: '#222d5a', P: '#18204a', q: '#3a2a4a' } },
 });
 const SELENE = { who: 'Custode Selene', face: { look: 'selene' } };
 
@@ -15,10 +15,9 @@ EXTRA_WILD.isola = [['silvanox', 39, 42, 6], ['oakenguard', 39, 42, 6], ['concho
 
 MAPS.isola = {
   name: 'Isola del Canto', music: 'route', bg: 'beach', edge: '~', // oltre il bordo c'è il mare
-  lamp: { x: 15, y: 1, flag: 'isolaCampione' }, // il Faro del Canto si riaccende per la Voce dell'Isola
   tiles: [
     '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
-    '~~~~~~~~~::rTXXFFXXTr::~~~~~~~~~',
+    '~~~~~~~~~::::XXFFXX::::~~~~~~~~~',
     '~~~~~~~::,rTXFFFFFFXT,r::~~~~~~~',
     '~~~~~~::.,,TX,FFFF,XT,,.::~~~~~~',
     '~~~~~::gg..r.rX=FXr.S..ggT::~~~~',
@@ -30,8 +29,8 @@ MAPS.isola = {
     '~~:..r..,....gg.====.......TT:~~',
     '~~:.ggg..r.........=..r.......:~',
     '~~::ggg........,...=....ggg..::~',
-    '~~~::::::::::::::::=::::::r:::~~',
-    '~~~~::r:::::::==========::::~~~~',
+    '~~~::::::::::::::::=::::::::::~~',
+    '~~~~::::::::::==========::::~~~~',
     '~~~~~~~~::~~~PPP~~~~~~~~:~~~~~~~',
     '~~~~~~~~~~~~~PPP~~~~~~~~~~~~~~~~',
     '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
@@ -62,7 +61,7 @@ MAPS.isola = {
         intro: ['Ciao. Sono venuto qui per... ricominciare. Senza la Maestra, senza promesse.', 'Vuoi vedere quanto sono cambiato?'],
         lose: ['Ho perso. Ma stavolta mi sono divertito. È strano, vero?'],
         after: ['Coralla mi scrive ogni settimana. Dice che le maree del sud sono bellissime.'] } },
-    { id: 'selene', x: 15, y: 2, dir: 'down', look: 'selene', name: 'Custode Selene', event: 'custodeIsola' },
+    { id: 'selene', x: 15, y: 3, dir: 'down', look: 'selene', name: 'Custode Selene', event: 'custodeIsola' },
   ],
 };
 const ISOLA_RIVALI = ['miraI', 'ettoreI', 'elioI'];
@@ -159,3 +158,22 @@ function ruinTile(t) {
   const _ti = tileImg;
   tileImg = function (t, tx, ty) { return world.mapId === 'isola' && (t === 'X' || t === 'F') ? ruinTile(t) : _ti(t, tx, ty); };
 }
+
+// la lanterna del Faro del Canto, al centro delle rovine: spenta finché non c'è una Voce dell'Isola
+MAPS.isola.beforeEnts = (ox, oy) => {
+  const x = 15 * TS + ox + 8, y = 2 * TS + oy, lit = !!G.flags.isolaCampione;
+  ctx.save();
+  px(ctx, x - 11, y - 6, '#6c7086', 22, 6); px(ctx, x - 11, y - 6, '#9ea2b4', 22, 1); px(ctx, x - 11, y - 1, '#3e4052', 22, 1); // basamento
+  px(ctx, x - 5, y - 20, '#8a8ea0', 10, 14); px(ctx, x - 5, y - 20, '#b8bccb', 3, 14); px(ctx, x + 4, y - 20, '#6c7086', 1, 14); // colonna
+  px(ctx, x - 7, y - 30, '#3e4052', 14, 2); px(ctx, x - 7, y - 21, '#3e4052', 14, 2);
+  px(ctx, x - 6, y - 28, lit ? '#fff3a0' : '#5a6078', 12, 7); px(ctx, x - 2, y - 28, lit ? '#ffffff' : '#7a8098', 4, 7); // vetro
+  px(ctx, x - 6, y - 28, '#3e4052', 1, 7); px(ctx, x + 5, y - 28, '#3e4052', 1, 7);
+  ctx.beginPath(); ctx.moveTo(x - 8, y - 30); ctx.lineTo(x, y - 37); ctx.lineTo(x + 8, y - 30); ctx.closePath(); ctx.fillStyle = '#8a6a3a'; ctx.fill(); ctx.strokeStyle = OUTL; ctx.lineWidth = 1; ctx.stroke();
+  ctx.restore();
+};
+MAPS.isola.afterTint = (ox, oy) => {
+  if (!G.flags.isolaCampione) return;
+  const x = 15 * TS + ox + 8, y = 2 * TS + oy - 25, r = (dayPhase() === 'night' ? 80 : 50) + Math.sin(world.t * 2) * 5;
+  const g = ctx.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, 'rgba(255,240,170,0.75)'); g.addColorStop(1, 'rgba(255,240,170,0)');
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.restore();
+};
