@@ -94,7 +94,7 @@ async function runScript(fn, lock = true) {
     // uno script rotto non deve lasciare il gioco al buio o bloccato in lotta
     console.error(e);
     FX.fade = 0; FX.wipe = 0; FX.flash = 0; uiStack.length = 0;
-    if (mode === 'battle') { B = null; mode = 'world'; Sound.play(musicFor()); }
+    if (mode === 'battle' || mode === 'evo') { B = null; EVO = null; mode = 'world'; Sound.play(musicFor()); }
     toast('Ops! Qualcosa si è inceppato. La partita continua.');
   }
   finally { world.busy--; if (lock) world.holdLock = true; }

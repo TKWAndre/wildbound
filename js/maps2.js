@@ -135,7 +135,7 @@ Object.assign(MAPS, {
       { id: 'mar1', x: 12, y: 12, dir: 'right', look: 'sailor', name: 'Marinaio Ugo', sight: 3,
         trainer: { name: 'Marinaio Ugo', team: [['ventaglio', 15], ['zampone', 15]], money: 360,
           intro: ['Uomo in mare! Cioè... sfida in banchina!'], lose: ['Affondato. Con tutta la nave.'],
-          after: ['Le creature di Veleno nella palude ti avvelenano: tieni pronte le pozioni!'] } },
+          after: ['Le creature di Veleno nella palude ti avvelenano: tieni pronta l\'Erba Pura!'] } },
     ],
   },
 

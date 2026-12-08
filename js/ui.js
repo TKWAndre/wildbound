@@ -117,11 +117,12 @@ function drawFace(face, x, y, s, who) {
   rr(x + 1.6, y + 1.6, s - 3.2, s - 3.2, 4.6); ctx.lineWidth = 0.4; ctx.strokeStyle = FRAME.teal + '0.35)'; ctx.stroke();
 }
 
+const IS_TOUCH = window.matchMedia && matchMedia('(pointer: coarse)').matches;
 class Dialog {
   constructor(lines, o = {}) {
     this.who = o.who || null; this.face = o.face || null; this.auto = o.auto || 0; this.pages = [];
     this.top = !!o.top;
-    const tw = this.boxW() - 20 - (this.face ? 44 : 0);
+    const tw = this.boxW() - 20 - (this.face ? 44 : 0) - (IS_TOUCH ? 26 : 0); // su iPhone il testo non finisce sotto il tasto B
     for (const l of [].concat(lines)) { const wl = wrap(fmt(l), tw); for (let i = 0; i < wl.length; i += 3) this.pages.push(wl.slice(i, i + 3)); }
     if (!this.pages.length) this.pages.push(['']);
     this.pi = 0; this.ch = 0; this.hold = 0;

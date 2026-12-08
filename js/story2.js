@@ -323,7 +323,7 @@ Object.assign(EVENTS, {
   async bloccoNord() { Sound.sfx('bump'); await say(['La guardia ti ferma: «Il Passo Brinato è chiuso. Finché il Faro di Ponente tace, la tormenta non si ferma.»']); await stepBack('down'); },
   async casaVela() {
     Sound.sfx('door');
-    if (!G.flags.giftVela) { G.flags.giftVela = true; addItem('antidoto', 3); Sound.sfx('item'); await say(['Una velista ti offre un tè: «Vai nella palude? Prendi questi, là è pieno di creature velenose.»', 'Ricevi 3 × Erba Pura!']); }
+    if (!G.flags.giftVela) { G.flags.giftVela = true; addItem('antidoto', 3); Sound.sfx('item'); await say(['Una velista ti offre un tè: «Vai nella palude? Prendi queste, là è pieno di creature velenose.»', 'Ricevi 3 × Erba Pura!']); }
     else await say(['La velista ricuce una vela enorme. «Quando il Faro tornerà, partirò per il giro della costa.»']);
   },
   async capitaneria() {
@@ -413,7 +413,7 @@ Object.assign(EVENTS, {
     if (res !== 'win') return;
     G.flags.ettore2 = true;
     await say(['...Senti. Nel Faro del Gelo ci sono già andato.', 'Quell\'uomo in nero mi ha battuto in tre mosse. Tre! E sul ghiaccio non riuscivo nemmeno a stare in piedi.', 'Sul ghiaccio non puoi fermarti: scivoli fino a che non sbatti. Usa i massi. ...Non che mi importi di te, eh.'], ETTORE);
-    addItem('superpoz', 3); Sound.sfx('item'); await say(['Ettore ti lancia 3 × Superpozione senza guardarti.']);
+    addItem('superpoz', 3); Sound.sfx('item'); await say(['Ettore ti lancia 3 × Gran Tonico senza guardarti.']);
     await walkTo(et, p.x + 10, p.y - 1, 0.12); removeNpc('ettore2'); save(true);
   },
   async bloccoEst() { Sound.sfx('bump'); await say(['Una lastra di ghiaccio grigio chiude la Grotta del Canto. Si scioglierà quando il Faro del Gelo tornerà a cantare.']); await stepBack('left'); },
@@ -428,11 +428,11 @@ Object.assign(EVENTS, {
     // se perdi contro il guardiano, al nuovo tentativo non devi rifare la lotta con Vesper
     const res = G.flags.vesper3win ? 'win' : await battle({ trainer: { name: 'Ser Vesper', look: 'vesper', money: 1400, lose: ['...Basta. Basta così.'], team: [tmon('penombra', 29), tmon('monolito', 28), tmon('ventaglio', 28), tmon('nocthaunt', 29, 'penombra')] } });
     if (res !== 'win') { world.extra = []; return; }
-    G.flags.vesper3win = true;
+    G.flags.vesper3win = true; save(true);
     await say(['Il guardiano del Gelo spalanca gli occhi grigi dentro la lanterna!', 'La luce dei Fari già accesi scende su di te: la squadra si riprende!']);
     healAll(); for (const m of G.party) delete m.status; Sound.sfx('heal');
     g.mood = 'attack';
-    const r2 = await bossFight('emperice', 'monolito', 30);
+    const r2 = await bossFight('emperice', 'monolito', 28);
     if (r2 === 'lose') { world.extra = []; return; }
     g.grey = false; g.mood = 'happy';
     await lightLamp('faro3');
@@ -566,7 +566,7 @@ Object.assign(EVENTS, {
     await say(['No... si sta svegliando nel dolore! Non così! Non volevo questo!'], CORALLA);
     await say(['Le quattro Note si accendono intorno alla tua squadra e la avvolgono di luce calda.', 'Tutte le tue creature si rimettono in piedi!']);
     healAll(); for (const m of G.party) delete m.status; Sound.sfx('heal');
-    const r2 = await bossFight('umbrathys', 'penombra', 39);
+    const r2 = await bossFight('umbrathys', 'penombra', 37);
     if (r2 === 'lose') { world.extra = []; return; }
     // ---- il Quinto Canto ----
     await say(['Umbrathys barcolla, stanco. Le quattro Note si sollevano e brillano intorno a te.']);

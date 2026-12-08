@@ -12,9 +12,9 @@ html, body {
 #dpad, #ab, #menu { pointer-events: auto; position: absolute; }
 #dpad {
   left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom));
-  width: clamp(110px, 19vw, 150px); aspect-ratio: 1; touch-action: none; opacity: .62;
+  width: clamp(110px, 19vw, 150px); aspect-ratio: 1; touch-action: none; opacity: .5;
 }
-#dpad .bar { position: absolute; border-radius: 12px; background: rgba(22,16,44,.62); border: 1.5px solid rgba(224,184,102,.5); box-shadow: inset 0 1px 0 rgba(255,233,176,.16), 0 3px 10px rgba(0,0,0,.35); }
+#dpad .bar { position: absolute; border-radius: 12px; background: rgba(22,16,44,.78); border: 1.5px solid rgba(224,184,102,.5); box-shadow: inset 0 1px 0 rgba(255,233,176,.16), 0 3px 10px rgba(0,0,0,.35); }
 #dpad .h { left: 0; right: 0; top: 33.5%; bottom: 33.5%; }
 #dpad .v { top: 0; bottom: 0; left: 33.5%; right: 33.5%; }
 #dpad .ar { position: absolute; font-size: 14px; color: rgba(255,233,176,.7); pointer-events: none; transform: translate(-50%, -50%); }
@@ -43,11 +43,10 @@ html, body {
 /* i comandi seguono quello che succede sullo schermo (vedi syncUiState in story.js) */
 #dpad, #ab { transition: opacity .15s; }
 body:not([data-ui="world"]) #menu { opacity: 0; pointer-events: none; }
-body[data-ui="dialog"] #dpad { opacity: .18; }
-body[data-ui="dialog"] #ab, body[data-ui="battle"] #ab { opacity: .4; }
-body[data-ui="battle"] #dpad { opacity: .3; }
-body[data-ui="touch"] #dpad, body[data-ui="title"] #dpad { opacity: 0; pointer-events: none; }
-body[data-ui="touch"] #ab { opacity: .35; }
+body[data-ui="dialog"] #dpad, body[data-ui="battle"] #dpad { opacity: .18; }
+body[data-ui="dialog"] #ab, body[data-ui="battle"] #ab { opacity: .22; }
+/* titolo, creazione dell'eroe e Archivio si usano toccando lo schermo: niente comandi sopra */
+body[data-ui="touch"] #dpad, body[data-ui="title"] #dpad, body[data-ui="touch"] #ab, body[data-ui="title"] #ab { opacity: 0; pointer-events: none; }
 .pill.on { transform: scale(.92); }
 /* computer senza touch: nascondi i comandi su schermo */
 @media (hover: hover) and (pointer: fine) { #controls { display: none; } }

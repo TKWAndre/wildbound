@@ -92,7 +92,7 @@ const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight
   KeyZ: 'a', Space: 'a', KeyK: 'a', KeyX: 'b', Escape: 'b', Backspace: 'b', KeyJ: 'b', Enter: 'start', KeyM: 'start' };
 window.addEventListener('keydown', e => { const k = KEYMAP[e.code]; if (!k) return; e.preventDefault(); if (!e.repeat) press(k); });
 window.addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) release(k); });
-window.addEventListener('blur', () => { for (const k in input.down) input.down[k] = false; if (typeof dpadDir !== 'undefined') dpadDir = null; });
+window.addEventListener('blur', () => { for (const k in input.down) input.down[k] = false; if (typeof setDir === 'function') { setDir(null); dpadPointer = null; } });
 
 const dpad = document.getElementById('dpad');
 let dpadPointer = null, dpadDir = null;
@@ -571,10 +571,14 @@ function loadSave() {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!s) return false;
     const g = Object.assign(newState(), s); g.opt = Object.assign({ action: true }, s.opt || {});
     // creature o mappe che non esistono più (salvataggi vecchi): si scartano invece di rompere il caricamento
+    const RENAMED = { torchimp: 'cindrimp', purrloaf: 'mufflop' }; // specie rinominate: i salvataggi vecchi le ritrovano
+    for (const m of [...(g.party || []), ...(g.box || [])]) if (m && RENAMED[m.sp]) m.sp = RENAMED[m.sp];
+    for (const book of [g.seen, g.caught]) for (const [o, n] of Object.entries(RENAMED)) if (book && book[o]) { book[n] = true; delete book[o]; }
     const okMon = m => m && SPECIES[m.sp];
     g.party = (g.party || []).filter(okMon); g.box = (g.box || []).filter(okMon);
     if (!MAPS[g.map]) { const h = g.lastHeal && MAPS[g.lastHeal.map] ? g.lastHeal : { map: 'approdo', x: 5, y: 5 }; g.map = h.map; g.x = h.x; g.y = h.y; }
     for (const m of [...g.party, ...g.box]) { m.moves = (m.moves || []).filter(id => MOVES[id]); calcStats(m); m.hp = clamp(m.hp, 0, m.maxhp); UID = Math.max(UID, (m.uid || 0) + 1); }
+    if (!g.party.length && g.box.length) g.party.push(g.box.shift());
     G = g;
     return true;
   } catch (_) { return false; }

@@ -138,8 +138,8 @@ const EVENTS = {
     G.flags.mira2 = true;
     await say(['Il guardiano diceva che il Faro non è solo una luce: è una voce.', 'Dentro la lanterna dorme una creatura antichissima. Se i Silenti l\'hanno addormentata, è per quello che sale la Quiete.'], MIRA);
     addItem('superpoz', 2); Sound.sfx('item');
-    await say(['Prendi queste, ti serviranno. E passa dal Centro Cura, quello col tetto rosa!'], MIRA);
-    await say(['Ricevi 2 × Superpozione!']);
+    await say(['Prendi questi, ti serviranno. E passa dal Centro Cura, quello col tetto rosa!'], MIRA);
+    await say(['Ricevi 2 × Gran Tonico!']);
     await say(['Io resto qui a proteggere il Borgo. Vai, e torna con la luce!'], MIRA);
     await walkTo(mira, p.x - 3, p.y - 1, 0.15); mira.x = -10; world.npcs = world.npcs.filter(n => n !== mira);
     setGoal('Sali sul Faro di Levante, a nord del Borgo');
@@ -172,7 +172,7 @@ const EVENTS = {
   async casaBice() { Sound.sfx('bump'); await say(['La porta è socchiusa. Dentro, una collezione di sassi tutti con un nome scritto sopra.']); },
   async casaGino() {
     Sound.sfx('door');
-    if (!G.flags.giftGino) { G.flags.giftGino = true; addItem('pozione', 2); Sound.sfx('item'); await say([`Una vecchietta ti fa entrare: «Sei ${gx('quello', 'quella')} che va al Faro? Mangia qualcosa, e prendi queste».`, 'Ricevi 2 × Tonico!']); }
+    if (!G.flags.giftGino) { G.flags.giftGino = true; addItem('pozione', 2); Sound.sfx('item'); await say([`Una vecchietta ti fa entrare: «Sei ${gx('quello', 'quella')} che va al Faro? Mangia qualcosa, e prendi questi».`, 'Ricevi 2 × Tonico!']); }
     else await say(['La vecchietta lavora a maglia una sciarpa lunghissima. «È per il prossimo inverno. O il prossimo secolo.»']);
   },
 
@@ -451,7 +451,7 @@ function render() {
   for (const el of uiStack) el.draw();
   // avvisi: mai sopra la lotta o l'evoluzione (aspettano il ritorno sulla mappa)
   if (toastQ.t > 0 && toastQ.msg && mode !== 'battle' && mode !== 'evo') {
-    const a = clamp(toastQ.t * 3, 0, 1), ty = world.banner && world.banner.t > 0 ? 26 : 8; ctx.globalAlpha = a; font(7, 800);
+    const a = clamp(Math.min(toastQ.t * 3, (2.2 - toastQ.t) * 5), 0, 1), ty = (world.banner && world.banner.t > 0 ? 26 : 8) - (1 - EASE.outCubic(a)) * 8; ctx.globalAlpha = a; font(7, 800);
     const msg = '✦ ' + toastQ.msg, w = ctx.measureText(msg).width + 20, x = W / 2 - w / 2;
     panel(x, ty, w, 14, 'rgba(24,18,56,0.96)', 7);
     rr(x + 3, ty + 3, 2.5, 8, 1.2); ctx.fillStyle = '#5ee08a'; ctx.fill();
@@ -463,7 +463,7 @@ function render() {
 let _uiState = '';
 function syncUiState() {
   const top = uiStack[uiStack.length - 1];
-  const s = mode === 'title' && !(top instanceof Dialog) ? 'title' : top ? (top instanceof Dialog ? 'dialog' : top.constructor.name === 'HeroCreator' || top.constructor.name === 'DexScreen' ? 'touch' : 'menu') : mode === 'world' && !world.busy ? 'world' : mode;
+  const s = mode === 'title' && !(top instanceof Dialog) ? 'title' : mode === 'battle' && (!top || top instanceof Dialog || top instanceof Menu) ? 'battle' : top ? (top instanceof Dialog ? 'dialog' : top.constructor.name === 'HeroCreator' || top.constructor.name === 'DexScreen' ? 'touch' : 'menu') : mode === 'world' && !world.busy ? 'world' : mode;
   if (s !== _uiState) { _uiState = s; document.body.dataset.ui = s; }
 }
 function endFrame() {

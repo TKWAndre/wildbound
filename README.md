@@ -9,14 +9,13 @@ generati dal codice: non ci sono immagini o audio esterni.
 
 ## Cosa c'è nel gioco
 
-- **12 creature** con 8 tipi (Normale, Fiamma, Onda, Foglia, Tuono, Roccia, Vento, Ombra) ed evoluzioni
-- **Compagno che ti segue**: la prima creatura della squadra cammina dietro di te; parlaci per vedere quanto ti vuole bene
-- **Lotte a turni** con efficacia dei tipi, colpi critici, mosse di stato, cattura con le Sfere Legame
-- **Esp. Condiviso**: tutta la squadra cresce (stile moderno)
-- **Ciclo giorno/notte reale**: di notte nel Bosco Sussurro compaiono creature diverse e lucciole
-- 5 zone: Borgo Alba, Sentiero 1, Bosco Sussurro, Porto Corallo, Tempio della Pietra
-- Allenatori, rivale, Guardiana del Tempio, negozio, Centro Cura, Deposito, Archivio
-- Salvataggio automatico, musica chiptune sintetizzata, controlli touch e tastiera
+- **La storia**: una tempesta, un uovo caduto con un fulmine e un Kibolt che sceglie te. Da tre lune i Fari della costa tacciono e sale la Quiete, una nebbia grigia che spegne il Canto delle creature. Riaccendi i **4 Fari** (Levante, Ponente, Gelo, Mezzogiorno), scopri chi li ha spenti e scendi nel **Faro Zero** per il finale. Dopo i titoli di coda ci sono i leggendari da sfidare e un nuovo Rito.
+- **227 creature** in 100 linee evolutive, 11 elementi (Normale, Fiamma, Onda, Foglia, Tuono, Roccia, Vento, Ombra, Ghiaccio, Veleno, Luce) e 3 leggendari. Per ora una ventina ha l'illustrazione definitiva: solo quelle compaiono in natura, le altre sono "in arrivo" nell'Archivio
+- **21 mappe**: Approdo Salino, Dune, Bosco Sussurro, Borgo Mulino, Porto di Ponente, Palude delle Lanterne, Passo Brinato, Villaggio Brinavetro, Grotta del Canto, Gola del Sole, i Fari e il Faro Zero
+- **Missioni principali e secondarie** (la vela di Remo, la chiave del Faro, la Lente di Brina, la carovana perduta, le lettere del nonno, il torneo del molo…) e un **Taccuino** con indizi per la deduzione finale
+- **Lotte a turni con tempismo**: premi A quando il cerchio tocca l'anello per un colpo più forte, para quando attacca il nemico (si può disattivare nelle Opzioni). Stati alterati (sonno, veleno), colpi critici, cattura con le Sfere Legame, creature grigie da liberare dalla Quiete
+- **Compagno che ti segue**, Esp. Condiviso, ciclo giorno/notte reale, enigmi (valvole, ghiaccio, buio)
+- Personaggio personalizzabile, salvataggio automatico, musica chiptune sintetizzata, controlli touch e tastiera
 
 ## Controlli
 
@@ -65,12 +64,28 @@ Poi apri `http://localhost:8000`. Per vedere la notte di giorno: `http://localho
 ## Struttura
 
 - `index.html`, `style.css` — pagina e controlli touch
-- `js/data.js` — creature, mosse, oggetti, mappe e personaggi (facile da modificare)
-- `js/game.js` — motore: grafica, mondo, lotte, menu, audio, salvataggi
+- `js/data.js`, `js/roster.js` — creature, mosse, oggetti, tabella dei tipi
+- `js/data.js`, `js/maps2.js` — mappe, personaggi, allenatori, creature selvatiche
+- `js/story.js`, `js/story2.js`, `js/quests.js` — storia, eventi e missioni
+- `js/core.js`, `js/world.js`, `js/battle.js`, `js/ui.js`, `js/art.js` — motore: grafica, mondo, lotte, menu, audio, salvataggi
+- `assets/` — illustrazioni di creature, eroe e personaggi (`tools/canva_queue.tsv` è la lista di quelle da creare)
 - `sw.js`, `manifest.webmanifest`, `icons/` — app installabile e offline
 - `tools/make_icons.py` — rigenera le icone
 
+## Collaudo automatico
+
+Un bot gioca tutta la storia dall'inizio al finale in formato iPhone orizzontale, usando gli stessi
+tasti del giocatore, e segnala errori, blocchi e passi che non sbloccano la storia
+(la squadra ha statistiche potenziate: si collauda la storia, non la difficoltà).
+
+```bash
+python3 -m http.server 8123            # in un terminale
+node tools/playtest.js                 # in un altro (serve Playwright)
+node tools/validate.js                 # controllo veloce di mappe e collegamenti
+```
+
 ## Idee per continuare
 
-Nuove zone (le Isole Vela!), altre creature in `js/data.js`, stati alterati (sonno, paralisi),
-scambi tra giocatori, versione nativa con Capacitor per l'App Store.
+Illustrazioni per le creature che non le hanno ancora (e per i leggendari, che ora usano una variante
+ricolorata provvisoria), nuove zone dopo il finale, scambi tra giocatori, versione nativa con
+Capacitor per l'App Store.

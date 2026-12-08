@@ -46,7 +46,7 @@ module.exports = {
     ['In barca verso il Porto di Ponente', `${boost} await talk('remo'); await idle(); if (world.mapId === 'approdo') await talk('remo');`, 'porto1'],
     ['Gaspare e la chiave rubata', `await talk('vecchio');`, ''],
     ['Palude: incontro con Elio', `${boost} await travel('palude'); await walk(BOT.at(22, 7), 'trigger Elio');`, 'elio1'],
-    ['Palude: il Gloomp ladro', `await talk('ladro');`, 'chiaveFaro'],
+    ['Palude: il Fumbo ladro', `await talk('ladro');`, 'chiaveFaro'],
     ['Aprire il portone del Faro di Ponente', `await walk(BOT.at(37, 7), 'portone');`, 'qd_chiave'],
     ['Faro di Ponente: valvole nell\'ordine della ninna nanna', `await travel('faro2'); await use(17, 8); await use(10, 8); await use(3, 8);`, 'valv3'],
     ['Cima di Ponente: boss', `${boost} await travel('faro2top'); await walk(BOT.at(7, 7), 'trigger boss');`, 'faro2'],

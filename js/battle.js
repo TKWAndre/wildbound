@@ -8,14 +8,13 @@ const stageMul = s => s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
 // scena laterale: le due creature una di fronte all'altra, a metà schermo
 const foePos = () => ({ x: Math.round(W * 0.73), y: 122 });
 const allyPos = () => ({ x: Math.round(W * 0.27), y: 122 });
-function monH(sp, ally) { const D = SPECIES[sp]; const h = (D.boss || D.legend || (!ally && B && B.opts && B.opts.boss)) ? 86 : D.stage === 3 ? 66 : D.stage === 2 ? 58 : 44; return h; }
+function monH(sp, ally) { const D = SPECIES[sp]; const h = (D.boss || (!ally && (D.legend || (B && B.opts && B.opts.boss)))) ? (ally ? 70 : 86) : D.stage === 3 ? 66 : D.stage === 2 ? 58 : 44; return h; }
 const foeName = m => B && B.wild ? `${nm(m)} selvatico` : `${nm(m)} avversario`;
 
 async function battleTransition() {
   // un solo lampo morbido (niente doppio flash bianco), poi la tendina e un attimo di nero
   FX.flash = 0.7; tween(FX, 'flash', 0, 140, EASE.outQuad);
   await tween(FX, 'wipe', 1, 380, EASE.inCubic);
-  toastQ.msg = null; toastQ.t = 0;
   await wait(100);
 }
 async function battle(opts) {
@@ -82,8 +81,10 @@ async function sendAlly(i) {
   B.ai = i; const m = G.party[i]; B.participants.add(m.uid);
   B.st.ally = { atk: 0, def: 0 }; B.allyHp = m.hp; B.allyDrop = 0;
   await bsay(`Vai, ${nm(m)}!`);
-  const p = allyPos(); B.allyScale = 0; B.allyVis = true; burst(p.x, p.y - 20, '#ffffff', 12);
-  Sound.sfx('cry', DEX_ORDER.indexOf(m.sp)); await tween(B, 'allyScale', 1, 260);
+  // prima la creatura (con un piccolo rimbalzo), poi il riquadro dei PS che scivola dentro
+  const p = allyPos(); B.allyScale = 0; B.hudA = -150; B.allyVis = true; burst(p.x, p.y - 20, '#ffffff', 24, 110); B.flash.ally = 0.25;
+  Sound.sfx('cry', DEX_ORDER.indexOf(m.sp)); await tween(B, 'allyScale', 1, 320, EASE.outBack);
+  B.wind.ally = 0.12; tween(B.wind, 'ally', 0, 180, EASE.outQuad); tween(B, 'hudA', 0, 280, EASE.outBack);
   if (SPECIES[m.sp].enter) { B.mood.ally = 'happy'; await bsay(fmtMon(SPECIES[m.sp].enter, m), { auto: 900 }); B.mood.ally = null; }
 }
 async function withdrawAlly() {
@@ -572,15 +573,15 @@ function drawBattleHud() {
     if (foe.status) { font(8, 800); statusChip(foe.status, fx + 11 + ctx.measureText(nm(foe)).width, 11); }
   }
   if (ally && B.allyVis) {
-    const x = 8 + SL, y = 6, ew = Math.min(70, pw - 56);
+    const x = 8 + SL + (B.hudA || 0), y = 6, ew = Math.min(70, pw - 56);
     panel(x, y, pw, 36, COL.panel, 7);
     txt(nm(ally), x + 7, y + 11, 8, COL.text, 'left', 800); txt('Lv ' + ally.lv, x + pw - 7, y + 11, 7, COL.gold, 'right', 800);
     txt('PS', x + 7, y + 21.5, 5.5, COL.dim, 'left', 800); hpBar(x + 19, y + 17, pw - 26, 5, B.allyHp / ally.maxhp);
     txt(`${Math.ceil(B.allyHp)}/${ally.maxhp}`, x + pw - 7, y + 31, 6.5, COL.dim, 'right');
     if (ally.status) { font(8, 800); statusChip(ally.status, x + 11 + ctx.measureText(nm(ally)).width, y + 5); }
     const e0 = expFor(ally.lv), e1 = expFor(ally.lv + 1);
-    rr(x + 7, y + 28, ew, 2.5, 1); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fill();
-    rr(x + 7, y + 28, Math.max(1, ew * clamp((ally.exp - e0) / (e1 - e0), 0, 1)), 2.5, 1); ctx.fillStyle = COL.exp; ctx.fill();
+    rr(x + 7, y + 28, ew, 3, 1.2); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fill();
+    const ef = ew * clamp((ally.exp - e0) / (e1 - e0), 0, 1); if (ef >= 1.5) { rr(x + 7, y + 28, ef, 3, 1.2); ctx.fillStyle = COL.exp; ctx.fill(); }
   }
   if (B.prompt) { panel(6, H - 44, W - 144, 38, COL.panel, 7); wrap(B.prompt, W - 160, 8).forEach((l, i) => txt(l, 14, H - 29 + i * 11, 8)); }
 }
@@ -595,6 +596,7 @@ async function checkEvolutions() {
 async function evolveScene(m, to, o = {}) {
   const prevMode = mode; Sound.play(null);
   EVO = { show: m.sp, white: 0, flash: 0, rings: 0, done: false }; mode = 'evo';
+  EVO.pulse = 1;
   await say([o.intro || `Cosa? ${nm(m)} sta cambiando!`]);
   tween(EVO, 'white', 1, 800); await wait(800);
   // alternanza che accelera (curva cubica), poi sagoma bianca trattenuta e lampo
@@ -616,7 +618,7 @@ function drawEvo() {
   for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2 + t * (EVO.done ? 0.3 : 1.2); const r = 70 + Math.sin(t * 3 + i) * 12; ctx.fillStyle = i % 2 ? '#ffd166' : '#7ff0ff'; ctx.globalAlpha = 0.8; ctx.fillRect(W / 2 + Math.cos(a) * r, 100 + Math.sin(a) * r * 0.5, 1.5, 1.5); }
   ctx.globalAlpha = 1;
   const D = SPECIES[EVO.show];
-  { const gl = ctx.createRadialGradient(W / 2, 92, 4, W / 2, 92, 70), ga = EVO.done ? 0.2 : 0.3 + 0.15 * Math.sin(world.t * 4);
+  { const gl = ctx.createRadialGradient(W / 2, 92, 4, W / 2, 92, 70), ga = EVO.done ? 0.2 : 0.35 + 0.25 * Math.sin(world.t * 5);
     gl.addColorStop(0, `rgba(255,240,170,${ga})`); gl.addColorStop(1, 'rgba(255,240,170,0)'); ctx.fillStyle = gl; ctx.fillRect(W / 2 - 70, 22, 140, 140); }
   drawMon(ctx, EVO.show, W / 2, 122, 96 / D.h * (D.stage > 1 ? 1 : 0.85), { tint: EVO.white > 0 ? ['#ffffff', EVO.white] : null, mood: EVO.done ? 'happy' : null, seed: 1 });
   if (EVO.flash > 0) { ctx.globalAlpha = EVO.flash; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }

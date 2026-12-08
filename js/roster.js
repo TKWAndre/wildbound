@@ -453,6 +453,6 @@ const EXTRA_WILD = {
 
 // ---------- mosse di fine gioco per le linee originali (prima si fermavano verso il Lv 19) ----------
 for (const [k, lv, mv] of [['zampone', 24, 'iperzampata'], ['penombra', 32, 'abisso'], ['fornacio', 32, 'supernova'], ['monolito', 32, 'terremoto'],
-  ['ventaglio', 32, 'ciclone'], ['marea', 32, 'maremoto'], ['silvano', 32, 'tempestafoglie'], ['tempestra', 30, 'carica'], ['tempestra', 36, 'saetta']]) {
-  const L = SPECIES[k] && SPECIES[k].learn; if (L && MOVES[mv] && !L.some(e => e[1] === mv)) L.push([lv, mv]);
+  ['ventaglio', 32, 'ciclone'], ['marea', 32, 'maremoto'], ['silvano', 32, 'tempestafoglie'], ['tempestra', 36, 'saetta']]) {
+  const L = SPECIES[k] && SPECIES[k].learn; if (L && MOVES[mv] && !L.some(e => e[1] === mv)) { L.push([lv, mv]); L.sort((a, b) => a[0] - b[0]); }
 }
