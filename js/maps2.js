@@ -21,6 +21,15 @@ Object.assign(EXTRA_WILD, {
   gola: [['sunbun', 28, 31, 12], ['halopup', 28, 31, 10], ['salamite', 28, 31, 10], ['duneskink', 28, 31, 12], ['cactiny', 29, 32, 8], ['kilnbug', 28, 30, 8], ['lunelle', 29, 32, 6, 'n']],
   abisso: [['anglim', 34, 37, 12], ['coralette', 34, 37, 10], ['masquie', 35, 38, 8], ['stingrae', 34, 37, 10], ['ammonix', 35, 38, 8]],
 });
+// linee Tuono e Fiamma (lotto 5): basi nelle zone prima del livello d'evoluzione, forme evolute più avanti
+for (const [m, rows] of Object.entries({
+  bosco: [['zappik', 6, 8, 7]],
+  palude: [['cindle', 14, 16, 8], ['buzzwing', 14, 16, 6], ['fizzlet', 15, 17, 8], ['pulsquid', 15, 18, 6], ['chilibun', 15, 17, 6]],
+  passo: [['wattle', 20, 22, 6], ['fumpup', 20, 22, 6], ['sparrot', 21, 23, 6], ['plugpup', 21, 24, 6], ['cindrimp', 21, 24, 5], ['staticloud', 23, 25, 2]],
+  grotta: [['coilby', 24, 26, 8], ['lavaclam', 24, 27, 8], ['glimmox', 25, 27, 6]],
+  gola: [['voltbeet', 28, 31, 5], ['hertzel', 29, 32, 4], ['waxwick', 29, 32, 3, 'n'], ['habanyro', 29, 31, 4], ['ashfang', 30, 32, 2]],
+  abisso: [['voltacula', 34, 37, 4], ['basaltusk', 35, 38, 3], ['teslor', 35, 37, 3]],
+})) (EXTRA_WILD[m] = EXTRA_WILD[m] || []).push(...rows);
 
 // ---------- Approdo Salino (ridisegnato: c'è la Casa delle Maree) ----------
 Object.assign(MAPS.approdo, {

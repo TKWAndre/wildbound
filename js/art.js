@@ -5,8 +5,8 @@
 // =============================================================
 const OUTL = '#1a1426';
 // verso cui guarda l'illustrazione originale (il gioco assume "sinistra")
-const FACES_RIGHT = new Set(['scintillo', 'fulgore', 'tempestra', 'ventaglio', 'zampone', 'silvano', 'penombra', 'conchord', 'fungloom', 'hauntelle', 'leviabrand', 'drizzlot', 'emperice', 'glacipen', 'permafrog', 'puddlop', 'ursaglace', 'cryotoad', 'ammonix', 'anglim']);
-const FLOATERS = new Set(['ombrino', 'penombra', 'lumaris', 'gocciola', 'finnip', 'glowbug', 'glimmerwing', 'solaphyre', 'nightmoth', 'umbramoth', 'eclipsera', 'wispette', 'hauntelle', 'nocthaunt', 'crystamoth', 'flurrfly', 'lunaria', 'smeltmoth', 'kilnbug', 'noxmask', 'lunelle', 'anglim', 'abyssangle', 'stingrae', 'toxirae']);
+const FACES_RIGHT = new Set(['scintillo', 'fulgore', 'tempestra', 'ventaglio', 'zampone', 'silvano', 'penombra', 'conchord', 'fungloom', 'hauntelle', 'leviabrand', 'drizzlot', 'emperice', 'glacipen', 'permafrog', 'puddlop', 'ursaglace', 'cryotoad', 'ammonix', 'anglim', 'ashfang', 'basaltusk', 'fulgurex', 'galvacaw', 'glimmox', 'hertzel', 'lunaria', 'plugpup', 'sparrot', 'thundrake', 'wattle']);
+const FLOATERS = new Set(['ombrino', 'penombra', 'lumaris', 'gocciola', 'finnip', 'glowbug', 'glimmerwing', 'solaphyre', 'nightmoth', 'umbramoth', 'eclipsera', 'wispette', 'hauntelle', 'nocthaunt', 'crystamoth', 'flurrfly', 'lunaria', 'smeltmoth', 'kilnbug', 'noxmask', 'lunelle', 'anglim', 'abyssangle', 'stingrae', 'toxirae', 'buzzwing', 'hertzel', 'voltacula', 'fizzlet', 'staticloud', 'pulsquid']);
 // leggendari senza illustrazione propria: [creatura da cui prendere il disegno, rotazione del colore]
 const ART_STANDIN = {
   solvarion: ['tempestra', 195, 0.2, 1.9], umbrathys: ['penombra', 335, -0.06, 1],
