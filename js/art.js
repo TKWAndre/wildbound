@@ -14,7 +14,7 @@ const ART_STANDIN = {
   emperice: ['ventaglio', 30, 0.28, 0.7], nocthaunt: ['penombra', 300, -0.12, 1.2],
   abyssangle: ['gocciola', 25, -0.32, 1.1], reefaria: ['silvano', 120, 0.05, 1.1], crystalwyrm: ['monolito', 200, 0.12, 1.4], lunaria: ['zampone', 230, 0.22, 0.55],
   // evoluzioni delle creature delle prime zone, finché non arriva il loro disegno
-  bloomira: ['petalyn', 290, 0.02, 1.3],
+  bloomira: ['petalyn', 290, 0.02, 1.3], finlance: ['finnip', -25, -0.14, 1.25], leviabrand: ['marea', 320, -0.12, 1.3],
 };
 const MONIMG = {};
 // pose (illustrazioni dedicate, se presenti): attack, back, sleep, poison, weak, fainted
