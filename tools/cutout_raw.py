@@ -23,6 +23,15 @@ for f in sorted(glob.glob(os.path.join(SRC, '*.png'))):
             seen[y * w + x] = 1; r, g, b, a = px[x, y]
             if min(r, g, b) < 222 or max(r, g, b) - min(r, g, b) > 26: continue
             px[x, y] = (r, g, b, 0); q.extend([(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
+        # ombra a terra (FLUX la disegna spesso): grigio chiaro poco saturo nella parte bassa, attaccato allo sfondo
+        q = deque((x, y) for y in range(int(h * 0.55), h) for x in range(w) if px[x, y][3] == 0)
+        while q:
+            x, y = q.popleft()
+            for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if nx < 0 or ny < int(h * 0.55) or nx >= w or ny >= h: continue
+                r, g, b, a = px[nx, ny]
+                if a and min(r, g, b) > 165 and max(r, g, b) - min(r, g, b) < 34:
+                    px[nx, ny] = (r, g, b, 0); q.append((nx, ny))
         for y in range(1, h - 1):
             for x in range(1, w - 1):
                 r, g, b, a = px[x, y]

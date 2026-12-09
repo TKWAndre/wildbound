@@ -18,6 +18,7 @@ async function battleTransition() {
   await wait(100);
 }
 async function battle(opts) {
+  if (!G.party.some(m => m.hp > 0)) return 'lose'; // nessuno in grado di lottare: niente lotta
   Sound.play(opts.boss ? 'boss' : 'battle'); Sound.sfx('encounter');
   await battleTransition();
   const foeTeam = opts.wild ? [opts.wild] : opts.trainer.team;
@@ -50,7 +51,9 @@ async function battle(opts) {
     G.flags.tutAzione = true;
     await say(['Lotte d\'azione! Quando attacchi, premi A mentre il cerchio tocca l\'anello dorato: Colpo Perfetto!', 'Quando attacca il nemico, premi un tasto appena compare il "!" per parare il colpo.']);
   }
-  const result = await battleLoop();
+  let result = await battleLoop();
+  // doppio KO vinto all'ultimo nemico: la vittoria resta, chi è caduto resiste con 1 PS
+  if (result !== 'lose' && !G.party.some(m => m.hp > 0)) G.party[B.ai].hp = 1;
   await fadeTo(1, 280);
   mode = 'world'; const wasBoss = !!opts.boss; B = null; FX.wipe = 0;
   for (const m of G.party) { delete m.status; delete m.slp; }
@@ -145,7 +148,7 @@ async function chooseAction() {
       const t = await openUI(new PartyScreen('item'));
       if (t < 0) continue;
       const m = G.party[t];
-      if (m.hp <= 0 || m.hp >= m.maxhp) { await bsay('Non avrebbe alcun effetto.'); continue; }
+      if (m.hp <= 0 || (m.hp >= m.maxhp && !(ITEMS[k].cure && m.status === ITEMS[k].cure))) { await bsay('Non avrebbe alcun effetto.'); continue; }
       return { type: 'item', item: k, target: t };
     } else return { type: 'run' };
   }
@@ -213,7 +216,12 @@ async function doTurn(side, id) {
     pop(p.x, p.y - 50, String(d), '#d58aff', 9); await hpSettle(); await bsay(`Il veleno logora ${who}!`, { auto: 700 });
   }
   const ally = G.party[B.ai], foe = B.foeTeam[B.fi];
-  if (foe.hp <= 0) return handleFoeFaint();
+  if (foe.hp <= 0) {
+    // doppio KO (es. il veleno finisce chi ha appena vinto): prima il nemico, poi la tua creatura
+    const r = await handleFoeFaint();
+    if (r === 'end' || G.party[B.ai].hp > 0) return r;
+    return handleAllyFaint();
+  }
   if (ally.hp <= 0) return handleAllyFaint();
   return null;
 }
@@ -357,7 +365,7 @@ async function handleFoeFaint() {
     B.mood.foe = 'happy'; Sound.sfx('heart');
     await say([`${nm(foe)} ti guarda con occhi pieni di gratitudine...`]);
     if (await ask(`Vuoi che ${nm(foe)} venga con te?`)) {
-      foe.hp = Math.max(1, Math.floor(foe.maxhp / 2)); foe.ami = 120;
+      foe.hp = Math.max(1, Math.floor(foe.maxhp / 2)); foe.ami = 120; delete foe.status; delete foe.slp;
       const isNew = !G.caught[foe.sp]; G.caught[foe.sp] = true;
       if (G.party.length < 6) G.party.push(foe); else G.box.push(foe);
       Sound.sfx('catch'); await say([`${nm(foe)} si unisce a te!${G.party.includes(foe) ? '' : ' (inviato al Deposito)'}`]);
@@ -438,7 +446,7 @@ async function throwBall() {
     const isNew = !G.caught[foe.sp]; G.caught[foe.sp] = true; G.seen[foe.sp] = true;
     if (isNew) await bsay(`I dati di ${nm(foe)} sono stati aggiunti all'Archivio.`);
     await distributeExp(foe);
-    foe.ami = 70;
+    foe.ami = 70; delete foe.status; delete foe.slp;
     if (await ask(`Vuoi dare un soprannome a ${nm(foe)}?`)) { const r = safePrompt('Soprannome', nm(foe)); const n = (r || '').trim().slice(0, 12); if (n) foe.nick = n; }
     if (G.party.length < 6) { G.party.push(foe); await bsay(`${nm(foe)} si unisce alla tua squadra!`); }
     else { G.box.push(foe); await bsay(`La squadra è piena: ${nm(foe)} è stato inviato al Deposito.`); }
