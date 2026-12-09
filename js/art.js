@@ -1,21 +1,20 @@
 'use strict';
 // =============================================================
-//  CREATURE — illustrazioni originali (generate con Canva AI, in assets/mons)
+//  CREATURE — illustrazioni originali (Canva AI e poi FLUX in locale, in assets/mons)
 //  animate in tempo reale: respiro, saltelli, affondo, scossa, Quiete
 // =============================================================
 const OUTL = '#1a1426';
 // verso cui guarda l'illustrazione originale (il gioco assume "sinistra")
-const FACES_RIGHT = new Set(['scintillo', 'fulgore', 'tempestra', 'ventaglio', 'zampone', 'silvano', 'penombra']);
+const FACES_RIGHT = new Set(['scintillo', 'fulgore', 'tempestra', 'ventaglio', 'zampone', 'silvano', 'penombra', 'conchord', 'fungloom']);
 const FLOATERS = new Set(['ombrino', 'penombra', 'lumaris', 'gocciola', 'finnip']);
 // leggendari senza illustrazione propria: [creatura da cui prendere il disegno, rotazione del colore]
 const ART_STANDIN = {
   solvarion: ['tempestra', 195, 0.2, 1.9], umbrathys: ['penombra', 335, -0.06, 1],
   // creature di boss e della squadra finale: varianti ricolorate finché non arriva il disegno vero
-  emperice: ['ventaglio', 30, 0.28, 0.7], nocthaunt: ['penombra', 300, -0.12, 1.2], leviabrand: ['marea', 320, -0.12, 1.3],
+  emperice: ['ventaglio', 30, 0.28, 0.7], nocthaunt: ['penombra', 300, -0.12, 1.2],
   abyssangle: ['gocciola', 25, -0.32, 1.1], reefaria: ['silvano', 120, 0.05, 1.1], crystalwyrm: ['monolito', 200, 0.12, 1.4], lunaria: ['zampone', 230, 0.22, 0.55],
   // evoluzioni delle creature delle prime zone, finché non arriva il loro disegno
-  finlance: ['finnip', -25, -0.14, 1.25], conchord: ['shellby', 15, -0.04, 1.45], bloomira: ['petalyn', 290, 0.02, 1.3],
-  verdivix: ['leafkit', -18, -0.06, 1.4], silvanox: ['leafkit', 0, -0.15, 0.75], oakernut: ['acornib', -15, -0.08, 1.25], oakenguard: ['acornib', 20, -0.15, 1.0],
+  bloomira: ['petalyn', 290, 0.02, 1.3],
 };
 const MONIMG = {};
 // pose (illustrazioni dedicate, se presenti): attack, back, sleep, poison, weak, fainted
