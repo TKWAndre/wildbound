@@ -52,7 +52,8 @@ async function battle(opts) {
     await say(['Lotte d\'azione! Quando attacchi, premi A mentre il cerchio tocca l\'anello dorato: Colpo Perfetto!', 'Quando attacca il nemico, premi un tasto appena compare il "!" per parare il colpo.']);
   }
   let result = await battleLoop();
-  if (result !== 'lose' && !G.party.some(m => m.hp > 0)) result = 'lose';
+  // doppio KO vinto all'ultimo nemico: la vittoria resta, chi è caduto resiste con 1 PS
+  if (result !== 'lose' && !G.party.some(m => m.hp > 0)) G.party[B.ai].hp = 1;
   await fadeTo(1, 280);
   mode = 'world'; const wasBoss = !!opts.boss; B = null; FX.wipe = 0;
   for (const m of G.party) { delete m.status; delete m.slp; }
