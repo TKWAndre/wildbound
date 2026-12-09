@@ -6,7 +6,7 @@
 const OUTL = '#1a1426';
 // verso cui guarda l'illustrazione originale (il gioco assume "sinistra")
 const FACES_RIGHT = new Set(['scintillo', 'fulgore', 'tempestra', 'ventaglio', 'zampone', 'silvano', 'penombra', 'conchord', 'fungloom']);
-const FLOATERS = new Set(['ombrino', 'penombra', 'lumaris', 'gocciola', 'finnip']);
+const FLOATERS = new Set(['ombrino', 'penombra', 'lumaris', 'gocciola', 'finnip', 'glowbug', 'glimmerwing', 'solaphyre', 'nightmoth', 'umbramoth', 'eclipsera', 'wispette']);
 // leggendari senza illustrazione propria: [creatura da cui prendere il disegno, rotazione del colore]
 const ART_STANDIN = {
   solvarion: ['tempestra', 195, 0.2, 1.9], umbrathys: ['penombra', 335, -0.06, 1],
@@ -74,7 +74,7 @@ function drawMon(g, key, x, y, sc, o = {}) {
   let sx = 1, sy = 1, dx = 0, dy = 0, rot = 0;
   const br = Math.sin(lazy ? ph * 0.45 : ph) * (lazy ? 0.035 : 0.022);
   sy += br; sx -= br * 0.6;
-  if (floats) dy -= H0 * 0.05 + (Math.sin(t * 1.6 + seed) * 0.5 + 0.5) * H0 * 0.06; // sempre staccato da terra
+  if (floats) { const L = Math.min(H0, 70); dy -= L * 0.05 + (Math.sin(t * 1.6 + seed) * 0.5 + 0.5) * L * 0.06; } // sempre staccato da terra (i giganti meno, o finiscono sotto il pannello)
   if (mood === 'happy') { const h = Math.abs(Math.sin(t * 7 + seed)); dy -= h * H0 * 0.07; sy += (1 - h) * 0.03; sx -= (1 - h) * 0.03; }
   if (mood === 'attack') { rot = -0.07; dx -= H0 * 0.05; sy -= 0.02; }
   if (mood === 'hurt') { dx += Math.sin(t * 60) * H0 * 0.03; rot = 0.06; }

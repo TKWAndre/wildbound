@@ -306,7 +306,7 @@ function tileImg(t, tx, ty) {
   if (t === 'g') return set[Math.floor(world.t * 1.6 + (tx + ty) * 0.35) % set.length];
   if (t === '~') return set[Math.floor(world.t * 2.5 + tx * 0.5) % set.length];
   if (t === 'r' && world.map.interior && !th) return TILE.ri[0];
-  if (t === 'r' && world.map.bg === 'beach' && (world.mapId === 'approdo' || (world.mapId === 'isola' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => tileAt(tx + dx, ty + dy) === ':')))) return TILE.rs[0];
+  if (t === 'r' && world.map.bg === 'beach' && (world.mapId === 'approdo' || ((world.mapId === 'isola' || world.mapId === 'dune') && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => tileAt(tx + dx, ty + dy) === ':')))) return TILE.rs[0];
   if (t === ':') return set[h % 7 === 0 ? 1 + (h >> 3) % 2 : 0];
   return set[h % set.length];
 }

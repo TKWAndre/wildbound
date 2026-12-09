@@ -169,6 +169,13 @@ function updateWilds(dt, free) {
   if (free && world.map.wild && G.party.length) {
     world.spawnT -= dt;
     if (world.spawnT <= 0) { world.spawnT = 2 + Math.random() * 3; if (world.wilds.length < world.map.wild.max) spawnWild(6); }
+    // ricambio: ogni tanto una creatura fuori dallo schermo se ne va, così compaiono anche le più rare
+    world.leaveT = (world.leaveT || 20) - dt;
+    if (world.leaveT <= 0) {
+      world.leaveT = 16 + Math.random() * 10; const p = world.player;
+      const off = world.wilds.filter(w => Math.abs(w.x - p.x) * TS > W / 2 + TS * 2 || Math.abs(w.y - p.y) * TS > H / 2 + TS * 2);
+      if (off.length && world.wilds.length >= world.map.wild.max) world.wilds.splice(world.wilds.indexOf(pick(off)), 1);
+    }
   }
 }
 async function wildBump(w) {
