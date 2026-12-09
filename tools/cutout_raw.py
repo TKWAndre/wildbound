@@ -4,6 +4,7 @@ from PIL import Image
 from collections import deque
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from defringe import defringe  # bordi puliti, senza alone bianco
+FLYING = {'glowbug', 'glimmerwing', 'solaphyre', 'nightmoth', 'umbramoth', 'eclipsera', 'hauntelle', 'nocthaunt'}
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
 SRC = ARGS[0] if len(ARGS) > 0 else 'assets/raw'
 OUT = ARGS[1] if len(ARGS) > 1 else 'assets/mons'
@@ -24,7 +25,8 @@ for f in sorted(glob.glob(os.path.join(SRC, '*.png'))):
             if min(r, g, b) < 222 or max(r, g, b) - min(r, g, b) > 26: continue
             px[x, y] = (r, g, b, 0); q.extend([(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
         # ombra a terra (FLUX la disegna spesso): grigio chiaro poco saturo nella parte bassa, attaccato allo sfondo
-        q = deque((x, y) for y in range(int(h * 0.55), h) for x in range(w) if px[x, y][3] == 0)
+        # (non per chi vola: ali e corpi chiari verrebbero bucati; --noshadow per forzarlo)
+        q = deque() if ('--noshadow' in sys.argv or name[:-4] in FLYING) else deque((x, y) for y in range(int(h * 0.55), h) for x in range(w) if px[x, y][3] == 0)
         while q:
             x, y = q.popleft()
             for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):

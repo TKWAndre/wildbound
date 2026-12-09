@@ -23,7 +23,8 @@ window.BOT = (() => {
     while (busy() || (world.player && world.player.moving)) { if (Date.now() - t0 > maxMs) throw new Error('bloccato in uno script/lotta da ' + maxMs / 1000 + 's (mode=' + mode + ', ui=' + uiStack.map(u => u.constructor.name + (u.title ? ':' + u.title : '')).join('>') + ')'); await sleep(30); }
     await sleep(60);
   }
-  const walkable = (x, y) => !blocked(x, y, world.player) && tileAt(x, y) !== 'D';
+  // una creatura selvatica sul sentiero non blocca: andandoci contro parte la lotta (come per un giocatore)
+  const walkable = (x, y) => (wildAt(x, y) ? !blocked(x, y, wildAt(x, y)) : !blocked(x, y, world.player)) && tileAt(x, y) !== 'D';
   // simula lo scivolamento sul ghiaccio
   function landing(x, y, d) {
     const [dx, dy] = DIRS[d];
