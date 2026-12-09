@@ -5,14 +5,11 @@
 // =============================================================
 const OUTL = '#1a1426';
 // verso cui guarda l'illustrazione originale (il gioco assume "sinistra")
-const FACES_RIGHT = new Set(['scintillo', 'fulgore', 'tempestra', 'ventaglio', 'zampone', 'silvano', 'penombra', 'conchord', 'fungloom', 'hauntelle', 'leviabrand', 'drizzlot', 'emperice', 'glacipen', 'permafrog', 'puddlop', 'ursaglace', 'cryotoad']);
-const FLOATERS = new Set(['ombrino', 'penombra', 'lumaris', 'gocciola', 'finnip', 'glowbug', 'glimmerwing', 'solaphyre', 'nightmoth', 'umbramoth', 'eclipsera', 'wispette', 'hauntelle', 'nocthaunt', 'crystamoth', 'flurrfly']);
+const FACES_RIGHT = new Set(['scintillo', 'fulgore', 'tempestra', 'ventaglio', 'zampone', 'silvano', 'penombra', 'conchord', 'fungloom', 'hauntelle', 'leviabrand', 'drizzlot', 'emperice', 'glacipen', 'permafrog', 'puddlop', 'ursaglace', 'cryotoad', 'ammonix', 'anglim']);
+const FLOATERS = new Set(['ombrino', 'penombra', 'lumaris', 'gocciola', 'finnip', 'glowbug', 'glimmerwing', 'solaphyre', 'nightmoth', 'umbramoth', 'eclipsera', 'wispette', 'hauntelle', 'nocthaunt', 'crystamoth', 'flurrfly', 'lunaria', 'smeltmoth', 'kilnbug', 'noxmask', 'lunelle', 'anglim', 'abyssangle', 'stingrae', 'toxirae']);
 // leggendari senza illustrazione propria: [creatura da cui prendere il disegno, rotazione del colore]
 const ART_STANDIN = {
   solvarion: ['tempestra', 195, 0.2, 1.9], umbrathys: ['penombra', 335, -0.06, 1],
-  // creature di boss e della squadra finale: varianti ricolorate finché non arriva il disegno vero
-  abyssangle: ['gocciola', 25, -0.32, 1.1], reefaria: ['silvano', 120, 0.05, 1.1], crystalwyrm: ['monolito', 200, 0.12, 1.4], lunaria: ['zampone', 230, 0.22, 0.55],
-  // evoluzioni delle creature delle prime zone, finché non arriva il loro disegno
 };
 const MONIMG = {};
 // pose (illustrazioni dedicate, se presenti): attack, back, sleep, poison, weak, fainted
