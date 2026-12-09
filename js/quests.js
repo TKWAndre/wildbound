@@ -145,10 +145,10 @@ function refreshEnts() {
   dedupeNpcs();
 }
 
-// la stessa persona (stesso nome e aspetto) non deve mai comparire due volte nella stessa mappa
+// la stessa persona (stesso nome e aspetto) non deve mai comparire due volte nella stessa mappa (gli allenatori generici sì)
 function dedupeNpcs() {
   const seen = new Set();
-  world.npcs = world.npcs.filter(n => { if (!n.name || n.mon) return true; const k = n.name + '|' + n.look; if (seen.has(k)) return false; seen.add(k); return true; });
+  world.npcs = world.npcs.filter(n => { if (!n.name || n.mon || n.trainer) return true; const k = n.name + '|' + n.look; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 // Salvataggi già avanti nella storia: le missioni che bloccherebbero la strada risultano fatte.
 function questMigrate() {

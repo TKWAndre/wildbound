@@ -124,8 +124,8 @@ function themeTile(t, tx, ty) {
 }
 // modifiche persistenti alle mappe (valvole, sigilli, passaggi segreti)
 function applyMods() {
-  const M = world.map; if (!M.mods) return;
-  for (const md of M.mods) {
+  const M = world.map;
+  for (const md of M.mods || []) {
     if (!G.flags[md.flag]) continue;
     for (const [x, y] of md.cells) { const row = world.grid[y]; if (row) world.grid[y] = row.slice(0, x) + md.t + row.slice(x + 1); }
   }

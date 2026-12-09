@@ -124,6 +124,7 @@ const EVENTS = {
     }
     lead().ami = Math.min(255, (lead().ami || 0) + 3);
     await say(['I rovi si sciolgono in una pioggia di scintille! Il sentiero è libero.']);
+    if (/^Sciogli i rovi/.test(G.goal || '')) setGoal('Raggiungi il Borgo Mulino');
     save(true);
   },
 
@@ -133,13 +134,13 @@ const EVENTS = {
     Sound.sfx('alert'); mira.bubble = '!'; await wait(500); mira.bubble = null;
     await walkTo(mira, p.x, p.y - 1, 0.15); faceTo(mira, 'down'); faceTo(p, 'up');
     await say([`${G.name}! Ce l'hai fatta! Ho avvisato tutti: il Borgo è in pensiero per il Faro.`, 'Vuoi salire lassù, vero? Lassù ci sono i Silenti, quelli incappucciati...', `Prima però fammi vedere se sei ${gx('pronto', 'pronta')}. Non ti lascio andare a farti male!`], MIRA);
-    const res = await battle({ trainer: { name: 'Mira', look: 'mira', money: 400, lose: [`Ok, ok! Sei ${gx('pronto', 'pronta')}. Più che ${gx('pronto', 'pronta')}.`], team: [makeMon('svolazzo', 10), makeMon('gocciola', 11)] } });
+    const res = await battle({ trainer: { name: 'Mira', look: 'mira', money: 400, lose: [`Ok, ok! Sei ${gx('pronto', 'pronta')}. Più che ${gx('pronto', 'pronta')}.`], team: [makeMon('ciottolo', 11), makeMon('gocciola', 11)] } });
     if (res !== 'win') return;
     G.flags.mira2 = true;
     await say(['Il guardiano diceva che il Faro non è solo una luce: è una voce.', 'Dentro la lanterna dorme una creatura antichissima. Se i Silenti l\'hanno addormentata, è per quello che sale la Quiete.'], MIRA);
-    addItem('superpoz', 2); Sound.sfx('item');
-    await say(['Prendi questi, ti serviranno. E passa dal Centro Cura, quello col tetto rosa!'], MIRA);
-    await say(['Ricevi 2 × Gran Tonico!']);
+    addItem('superpoz', 3); Sound.sfx('item');
+    await say(['Prendi questi, ti serviranno. Passa dal Centro Cura, quello col tetto rosa, e fai scorta di Tonici al Market!'], MIRA);
+    await say(['Ricevi 3 × Gran Tonico!']);
     await say(['Io resto qui a proteggere il Borgo. Vai, e torna con la luce!'], MIRA);
     await walkTo(mira, p.x - 3, p.y - 1, 0.15); mira.x = -10; world.npcs = world.npcs.filter(n => n !== mira);
     setGoal('Sali sul Faro di Levante, a nord del Borgo');
@@ -460,7 +461,7 @@ function render() {
   for (const el of uiStack) el.draw();
   // avvisi: mai sopra la lotta o l'evoluzione (aspettano il ritorno sulla mappa)
   if (toastQ.t > 0 && toastQ.msg && mode !== 'battle' && mode !== 'evo') {
-    const a = clamp(Math.min(toastQ.t * 3, (2.2 - toastQ.t) * 5), 0, 1), ty = (world.banner && world.banner.t > 0 ? 26 : 8) - (1 - EASE.outCubic(a)) * 8; ctx.globalAlpha = a; font(7, 800);
+    const a = clamp(Math.min(toastQ.t * 3, (2.2 - toastQ.t) * 5), 0, 1), ty = (world.banner && world.banner.t > 0 ? 30 : G.goal ? 28 : 8) - (1 - EASE.outCubic(a)) * 8; ctx.globalAlpha = a; font(7, 800);
     const msg = '✦ ' + toastQ.msg, w = ctx.measureText(msg).width + 20, x = W / 2 - w / 2;
     panel(x, ty, w, 14, 'rgba(24,18,56,0.96)', 7);
     rr(x + 3, ty + 3, 2.5, 8, 1.2); ctx.fillStyle = '#5ee08a'; ctx.fill();
