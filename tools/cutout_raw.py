@@ -4,7 +4,7 @@ from PIL import Image
 from collections import deque
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from defringe import defringe  # bordi puliti, senza alone bianco
-FLYING = {'glowbug', 'glimmerwing', 'solaphyre', 'nightmoth', 'umbramoth', 'eclipsera'}
+FLYING = {'glowbug', 'glimmerwing', 'flurrfly', 'solaphyre', 'nightmoth', 'umbramoth', 'eclipsera'}
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
 SRC = ARGS[0] if len(ARGS) > 0 else 'assets/raw'
 OUT = ARGS[1] if len(ARGS) > 1 else 'assets/mons'
