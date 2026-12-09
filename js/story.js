@@ -250,15 +250,24 @@ async function shop() {
   }
 }
 async function depositMenu() {
-  if (!G.box.length) { await say(['Il Deposito è vuoto.']); return; }
-  const list = G.box.slice(0, 10);
-  const i = await openUI(new Menu(list.map(m => ({ label: nm(m), sub: 'Lv ' + m.lv })), { title: 'Deposito', x: () => W / 2 - 90, y: () => 8, w: 180 }));
-  if (i < 0) return;
-  if (G.party.length < 6) { const m = G.box.splice(i, 1)[0]; G.party.push(m); await say([`${nm(m)} si unisce alla squadra.`]); return; }
-  const j = await openUI(new PartyScreen('item', 'Scambiare con chi?')); if (j < 0) return;
-  const tmp = G.party[j]; G.party[j] = G.box[i]; G.box[i] = tmp;
-  await say([`${nm(G.party[j])} entra in squadra, ${nm(tmp)} va nel Deposito.`]);
-  placeFollower();
+  // a pagine da 8: il Deposito non ha limiti, tutte le creature devono poter tornare in squadra
+  let off = 0;
+  for (;;) {
+    if (!G.box.length) { await say(['Il Deposito è vuoto.']); return; }
+    if (off >= G.box.length) off = 0;
+    const page = G.box.slice(off, off + 8), more = G.box.length > 8;
+    const items = page.map(m => ({ label: nm(m), sub: 'Lv ' + m.lv }));
+    if (more) items.push({ label: `Altre ▸ (${Math.floor(off / 8) + 1}/${Math.ceil(G.box.length / 8)})` });
+    const sel = await openUI(new Menu(items, { title: 'Deposito', x: () => W / 2 - 90, y: () => 8, w: 180 }));
+    if (sel < 0) return;
+    if (more && sel === page.length) { off += 8; continue; }
+    const i = off + sel;
+    if (G.party.length < 6) { const m = G.box.splice(i, 1)[0]; G.party.push(m); await say([`${nm(m)} si unisce alla squadra.`]); return; }
+    const j = await openUI(new PartyScreen('item', 'Scambiare con chi?')); if (j < 0) continue;
+    const tmp = G.party[j]; G.party[j] = G.box[i]; G.box[i] = tmp;
+    await say([`${nm(G.party[j])} entra in squadra, ${nm(tmp)} va nel Deposito.`]);
+    placeFollower(); return;
+  }
 }
 let lastStart = 0;
 async function startMenu() {
