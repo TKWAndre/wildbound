@@ -70,11 +70,15 @@ async function lightLamp(flag) {
   FX.flash = 1; Sound.sfx('purify'); await wait(150); tween(FX, 'flash', 0, 1400);
   Sound.play('vittoria'); await wait(900);
 }
+// un boss non supera di più di 2 livelli la creatura più forte della squadra (mai sotto base-3):
+// chi arriva un po' indietro non resta bloccato, chi è allenato trova il boss pieno
+function bossLv(base) { const top = Math.max(1, ...G.party.map(m => m.lv)); return Math.max(base - 3, Math.min(base, top + 2)); }
 async function bossFight(sp, fb, lv, extra = {}) {
-  const m = makeMon(artSp(sp, fb), lv, true); m.boss = true; calcStats(m); m.hp = m.maxhp;
+  const m = makeMon(artSp(sp, fb), bossLv(lv), true); m.boss = true; calcStats(m); m.hp = m.maxhp;
   return battle({ wild: m, boss: true, noRun: true, noJoin: true, ...extra });
 }
-const tmon = (sp, lv, fb, grey) => makeMon(artSp(sp, fb), lv, grey);
+// squadre dei custodi della storia: stesso tetto di livello dei boss
+const tmon = (sp, lv, fb, grey) => makeMon(artSp(sp, fb), bossLv(lv), grey);
 function removeNpc(id) { world.npcs = world.npcs.filter(n => n.id !== id); }
 async function lampMonEnt(sp, fb) { const e = makeEnt({ x: 8, y: 3, dir: 'down', mon: artSp(sp, fb), grey: true, face: 'left', scale: 2.4, seed: 5 }); e.px -= 8; world.extra.push(e); return e; }
 
@@ -262,7 +266,7 @@ Object.assign(EVENTS, {
     await say(['Vuoi svegliarla? Allora ascolta quanto è profondo il suo silenzio.'], VESPER);
     Sound.sfx('thunder'); FX.flash = 0.8; tween(FX, 'flash', 0, 600);
     lum.mood = 'attack'; await wait(500);
-    const res = await battle({ wild: makeMon('lumaris', 14, true), boss: true, noRun: true, noJoin: true });
+    const res = await battle({ wild: makeMon('lumaris', bossLv(14), true), boss: true, noRun: true, noJoin: true });
     world.extra = world.extra.filter(e => e !== lum);
     if (res === 'lose') { world.extra = []; return; }
     world.extra.push(lum); lum.grey = false; lum.mood = 'happy';

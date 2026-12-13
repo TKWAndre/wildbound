@@ -23,13 +23,20 @@ Object.assign(EXTRA_WILD, {
 });
 // linee Tuono e Fiamma (lotto 5): basi nelle zone prima del livello d'evoluzione, forme evolute più avanti
 for (const [m, rows] of Object.entries({
-  bosco: [['zappik', 6, 8, 7]],
+  // allenamento prima del Faro di Levante (boss Lv 14): poche creature un po' più forti nel Bosco
+  bosco: [['zappik', 6, 8, 7], ['ciottolo', 9, 11, 6], ['snuffle', 9, 11, 6], ['acornib', 9, 11, 5], ['ombrino', 9, 11, 6]],
   palude: [['cindle', 14, 16, 8], ['buzzwing', 14, 16, 6], ['fizzlet', 15, 17, 8], ['pulsquid', 15, 18, 6], ['chilibun', 15, 17, 6]],
   passo: [['wattle', 20, 22, 6], ['fumpup', 20, 22, 6], ['sparrot', 21, 23, 6], ['plugpup', 21, 24, 6], ['cindrimp', 21, 24, 5], ['staticloud', 23, 25, 2]],
   grotta: [['coilby', 24, 26, 8], ['lavaclam', 24, 27, 8], ['glimmox', 25, 27, 6]],
   gola: [['voltbeet', 28, 31, 5], ['hertzel', 29, 32, 4], ['waxwick', 29, 32, 3, 'n'], ['habanyro', 29, 31, 4], ['ashfang', 30, 32, 2]],
   abisso: [['voltacula', 34, 37, 4], ['basaltusk', 35, 38, 3], ['teslor', 35, 37, 3]],
 })) (EXTRA_WILD[m] = EXTRA_WILD[m] || []).push(...rows);
+// allenamento prima di ogni Faro: qualche creatura vicina al livello dei custodi, così chi è indietro può recuperare
+for (const [m, rows] of Object.entries({
+  palude: [['zampone', 19, 21, 5], ['penombra', 19, 21, 4], ['bogblob', 19, 21, 5], ['blightnewt', 19, 21, 4]],
+  passo: [['monolito', 24, 26, 5], ['ventaglio', 24, 26, 5], ['cumulamb', 24, 25, 4], ['plugpup', 24, 25, 4]],
+  gola: [['zampone', 31, 33, 5], ['monolito', 31, 33, 5], ['penombra', 31, 33, 4]],
+})) EXTRA_WILD[m].push(...rows);
 
 // ---------- Approdo Salino (ridisegnato: c'è la Casa delle Maree) ----------
 Object.assign(MAPS.approdo, {
