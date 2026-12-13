@@ -197,7 +197,7 @@ const EVENTS = {
     await say(['Vuoi svegliarla? Allora ascolta quanto è profondo il suo silenzio.'], VESPER);
     Sound.sfx('thunder'); FX.flash = 0.8; tween(FX, 'flash', 0, 600);
     lum.mood = 'attack'; await wait(500);
-    const res = await battle({ wild: makeMon('lumaris', 14, true), boss: true, noRun: true, noJoin: true });
+    const res = await battle({ wild: makeMon('lumaris', (typeof bossLv === 'function' ? bossLv(14) : 14), true), boss: true, noRun: true, noJoin: true });
     world.extra = world.extra.filter(e => e !== lum);
     if (res === 'lose') { world.extra = []; return; }
     // vittoria: il Faro si riaccende
