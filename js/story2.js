@@ -72,7 +72,7 @@ async function lightLamp(flag) {
 }
 // un boss non supera di più di 2 livelli la creatura più forte della squadra (mai sotto base-3):
 // chi arriva un po' indietro non resta bloccato, chi è allenato trova il boss pieno
-function bossLv(base) { const top = Math.max(1, ...G.party.map(m => m.lv)); return Math.max(base - 3, Math.min(base, top + 2)); }
+function bossLv(base) { const top = Math.max(1, ...G.party.map(m => m.lv)); return Math.max(base - 3, Math.min(base, top + diff().boss)); }
 async function bossFight(sp, fb, lv, extra = {}) {
   const m = makeMon(artSp(sp, fb), bossLv(lv), true); m.boss = true; calcStats(m); m.hp = m.maxhp;
   return battle({ wild: m, boss: true, noRun: true, noJoin: true, ...extra });
@@ -715,6 +715,7 @@ async function newGame() {
   let name = names[i];
   if (i === 4) { const r = safePrompt('Come ti chiami?', names[0]); name = ((r || '').trim().slice(0, 10)) || names[0]; }
   G.name = name; refreshHero();
+  await chooseDifficulty(true);
   await say([`${name}. Domani compi dodici anni, e a mezzogiorno si celebra il Rito dei Wildling.`, 'Ogni ragazzo dell\'Approdo riceve la sua prima creatura dalla Maestra Coralla. Ce ne sono tre: una di Fuoco, una di Foglia e una d\'Acqua.', 'Ma stanotte, sull\'Approdo Salino, si scatena una tempesta. E un fulmine sta per cambiare tutto.']);
   await chapterCard(0);
   await fadeTo(1, 500);

@@ -247,7 +247,7 @@ function tryMove(d) {
   const w = wildAt(nx, ny);
   if (w && !w.moving) return runScript(() => wildBump(w));
   if (blocked(nx, ny, p)) { if (world.t - world.lastBump > 0.3) { Sound.sfx('bump'); world.lastBump = world.t; } return; }
-  const dur = input.down.b ? 0.095 : 0.165;
+  const dur = input.down.b ? 0.09 : 0.15;
   const ox = p.x, oy = p.y, f = world.follower;
   beginMove(p, d, dur);
   if (followerOn() && !(f.x === ox && f.y === oy)) {
@@ -394,7 +394,15 @@ function updatePlayer(dt) {
   if (p.moving) { if (!stepEnt(p, dt)) return; onArrive(); }
   if (world.busy || uiStack.length || p.moving) return;
   const d = heldDir();
-  if (world.holdLock) { if (!d && !input.down.a) world.holdLock = false; else return; }
+  // dopo un dialogo si riparte subito con la direzione tenuta; si aspetta solo il rilascio di A
+  if (world.holdLock) {
+    if (input.down.a) return;
+    if (d) { // verso una porta o un evento (che magari ti ha appena respinto) serve rilasciare la direzione
+      const [dx, dy] = DIRS[d], nx = world.player.x + dx, ny = world.player.y + dy;
+      if (tileAt(nx, ny) === 'D' || (world.map.triggers || []).some(t => t.x === nx && t.y === ny && !(t.unless && G.flags[t.unless]))) return;
+    }
+    world.holdLock = false;
+  }
   if (input.pressed.start) return void runScript(startMenu);
   if (input.pressed.a) return void interact();
   if (input.tap && input.tap.x > W - 50 && input.tap.y < 22) return void runScript(startMenu);
@@ -548,7 +556,7 @@ function drawBubble(e) {
 }
 function drawWorldHud() {
   for (const e of [...world.npcs, ...world.wilds, ...world.extra, world.follower, world.player]) drawBubble(e);
-  if (world.banner) {
+  if (world.banner && !uiStack.length) {
     const a = clamp(Math.min(world.banner.t, 2.6 - world.banner.t) * 4, 0, 1);
     ctx.globalAlpha = a; font(8, 800); const w = ctx.measureText(world.banner.text).width + 22;
     panel(6 + SL, 6 - (1 - a) * 8, w, 16, COL.panel, 8); txt(world.banner.text, 17 + SL, 17 - (1 - a) * 8, 8, COL.text, 'left', 800); ctx.globalAlpha = 1;
