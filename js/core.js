@@ -90,7 +90,7 @@ function press(k) { if (!input.down[k]) input.pressed[k] = true; input.down[k] =
 function release(k) { input.down[k] = false; }
 const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right',
   KeyZ: 'a', Space: 'a', KeyK: 'a', KeyX: 'b', Escape: 'b', Backspace: 'b', KeyJ: 'b', Enter: 'start', KeyM: 'start' };
-window.addEventListener('keydown', e => { const k = KEYMAP[e.code]; if (!k) return; e.preventDefault(); if (!e.repeat) press(k); });
+window.addEventListener('keydown', e => { const k = KEYMAP[e.code]; if (!k) return; e.preventDefault(); if (!e.repeat) press(k); else if (uiStack.length && ['up', 'down', 'left', 'right'].includes(k)) input.pressed[k] = true; }); // frecce tenute: scorrono i menu
 window.addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) release(k); });
 window.addEventListener('blur', () => { for (const k in input.down) input.down[k] = false; if (typeof setDir === 'function') { setDir(null); dpadPointer = null; } });
 
@@ -546,6 +546,13 @@ function fmtMon(s, m) { return String(s).replace(/\{N\}/g, m ? nm(m) : '').repla
 //  STATO E SALVATAGGI
 // =============================================================
 const SAVE_KEY = 'wildbound-save-v2';
+// difficoltà (G.opt.diff): danni subiti, esperienza, tetto di livello dei boss rispetto alla squadra
+const DIFF = {
+  facile: { label: 'Facile', foeDmg: 0.7, exp: 1.5, boss: 0, info: 'Per goderti storia ed esplorazione: nemici più deboli, creature che crescono più in fretta, boss al tuo livello.' },
+  normale: { label: 'Normale', foeDmg: 1, exp: 1, boss: 2, info: 'L\'avventura come è pensata: qualche lotta impegnativa, boss al massimo 2 livelli sopra la tua squadra.' },
+  difficile: { label: 'Difficile', foeDmg: 1.15, exp: 1, boss: 99, info: 'Per chi ama la sfida: i nemici colpiscono più forte e i boss hanno sempre il livello pieno.' },
+};
+const diff = () => DIFF[(G && G.opt && G.opt.diff) || 'normale'] || DIFF.normale;
 function newState() {
   return { name: 'Ari', map: 'approdo', x: 5, y: 5, dir: 'down', party: [], box: [], bag: {}, money: 300, flags: {}, seen: {}, caught: {},
     time: 0, steps: 0, lastHeal: { map: 'approdo', x: 5, y: 5 }, goal: '', opt: { action: true }, purified: 0, look: { body: 0, skin: 0, hair: 0, jacket: 0 }, clues: {}, note: 0, quests: {} };

@@ -3,7 +3,8 @@
 //  LOTTA (a turni, con comandi a tempo)
 // =============================================================
 let B = null;
-const bsay = (t, o = {}) => say([t], { auto: 800, ...o });
+const bsay = (t, o = {}) => say([t], { auto: 550, ...o });
+const ENTER_SEEN = new Set(); // la frase d'ingresso di una specie si sente una volta per sessione
 const stageMul = s => s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
 // scena laterale: le due creature una di fronte all'altra, a metà schermo
 const foePos = () => ({ x: Math.round(W * 0.73), y: 122 });
@@ -88,7 +89,7 @@ async function sendAlly(i) {
   const p = allyPos(); B.allyScale = 0; B.hudA = -150; B.allyVis = true; burst(p.x, p.y - 20, '#ffffff', 24, 110); B.flash.ally = 0.25;
   Sound.sfx('cry', DEX_ORDER.indexOf(m.sp)); await tween(B, 'allyScale', 1, 320, EASE.outBack);
   B.wind.ally = 0.12; tween(B.wind, 'ally', 0, 180, EASE.outQuad); tween(B, 'hudA', 0, 280, EASE.outBack);
-  if (SPECIES[m.sp].enter) { B.mood.ally = 'happy'; await bsay(fmtMon(SPECIES[m.sp].enter, m), { auto: 900 }); B.mood.ally = null; }
+  if (SPECIES[m.sp].enter && !ENTER_SEEN.has(m.sp)) { ENTER_SEEN.add(m.sp); B.mood.ally = 'happy'; await bsay(fmtMon(SPECIES[m.sp].enter, m), { auto: 700 }); B.mood.ally = null; }
 }
 async function withdrawAlly() {
   await bsay(`${nm(G.party[B.ai])}, rientra!`);
@@ -243,7 +244,7 @@ async function useMove(side, id) {
   const tp = isAlly ? foePos() : allyPos(), th = monH(tgt.sp, !isAlly);
   const tx = tp.x + (isAlly ? B.foeX : 0), ty = tp.y - th * 0.45;
   B.mood[side] = 'attack';
-  await bsay(`${isAlly ? nm(user) : foeName(user)} usa ${mv.n}!`, { auto: 650 });
+  await bsay(`${isAlly ? nm(user) : foeName(user)} usa ${mv.n}!`, { auto: 300 });
   if (mv.p > 0) {
     let mul = 1;
     if (G.opt.action) {
@@ -263,15 +264,15 @@ async function useMove(side, id) {
         else if (r === 'early') pop(ap.x, ap.y - ah - 20, 'Troppo presto!', '#ff9a9a', 7.5);
       }
     } else { await lunge(side); mul = isAlly ? 1.1 : 0.85; }
-    if (Math.random() * 100 >= mv.a) { lungeBack(side); B.mood[side] = null; pop(tx, ty - 10, 'Mancato', '#d0d0e0', 8); await bsay('Ma il colpo va a vuoto!'); return; }
+    if (Math.random() * 100 >= mv.a) { lungeBack(side); B.mood[side] = null; Sound.sfx('whoosh'); pop(tx, ty - 10, 'Mancato', '#d0d0e0', 8); await bsay('Ma il colpo va a vuoto!'); return; }
     const stU = B.st[side], stT = B.st[tSide];
     const A = user.atk * stageMul(stU.atk), D = tgt.def * stageMul(stT.def);
     const eff = typeMult(mv.t, SPECIES[tgt.sp].t);
     const crit = Math.random() < 1 / 16;
     const stab = mv.t === SPECIES[user.sp].t ? 1.5 : 1;
     let dmg = Math.floor(((2 * user.lv / 5 + 2) * mv.p * A / D) / 50 + 2);
-    dmg = Math.max(1, Math.floor(dmg * stab * eff * mul * (crit ? 1.5 : 1) * (0.85 + Math.random() * 0.15)));
-    Sound.sfx(eff > 1 ? 'super' : eff < 1 ? 'weak' : 'hit');
+    dmg = Math.max(1, Math.floor(dmg * stab * eff * mul * (crit ? 1.5 : 1) * (0.85 + Math.random() * 0.15) * (isAlly ? 1 : diff().foeDmg)));
+    Sound.sfx(eff > 1 || crit ? 'super' : eff < 1 ? 'weak' : 'hit');
     typeFx(mv.t, tx, ty, eff > 1 || mul > 1.3);
     B.flash[tSide] = 0.3; B.mood[tSide] = 'hurt';
     const big = eff > 1 || crit || mul > 1.3;
@@ -348,7 +349,7 @@ async function handleFoeFaint() {
   const foe = B.foeTeam[B.fi];
   const wasGrey = !!foe.grey;
   if (wasGrey) await purifyFoe(foe);
-  else { Sound.sfx('faint'); await tween(B, 'foeDrop', 1, 420); B.foeVis = false; await bsay(`${foeName(foe)} è esausto!`); }
+  else { Sound.sfx('faint'); await tween(B, 'foeDrop', 1, 420); B.foeVis = false; await bsay(`${foeName(foe)} è esausto!`, { auto: 450 }); }
   await distributeExp(foe, wasGrey ? 1.3 : 1);
   const next = B.foeTeam.findIndex((m, i) => i > B.fi && m.hp > 0);
   if (next >= 0) { if (wasGrey) { await tween(B, 'foeDrop', 1, 300); B.foeVis = false; } await sendFoe(next); return 'fainted'; }
@@ -386,12 +387,12 @@ async function handleAllyFaint() {
 }
 async function distributeExp(foe, bonus = 1) {
   if (B.opts.noExp) return; // rivincite con i leggendari: niente esperienza ripetibile
-  const amt = Math.max(1, Math.floor(SPECIES[foe.sp].xp * foe.lv / 6 * (B.tr ? 1.5 : 1) * bonus));
+  const amt = Math.max(1, Math.floor(SPECIES[foe.sp].xp * foe.lv / 6 * (B.tr ? 1.5 : 1) * bonus * diff().exp));
   const alive = G.party.filter(m => m.hp > 0);
   const part = alive.filter(m => B.participants.has(m.uid)), rest = alive.filter(m => !B.participants.has(m.uid));
   for (const m of part) { await bsay(`${nm(m)} guadagna ${amt} Punti Esp.!`); m.ami = Math.min(255, (m.ami || 0) + 2); await addExp(m, amt); }
   if (rest.length) {
-    await bsay(`Il resto della squadra riceve ${Math.floor(amt / 2)} Esp.`);
+    await bsay(`Il resto della squadra riceve ${Math.floor(amt / 2)} Esp.`, { auto: 400 });
     for (const m of rest) await addExp(m, Math.floor(amt / 2));
   }
 }
@@ -435,10 +436,10 @@ async function throwBall() {
   const success = Math.random() < pr;
   const shakes = success ? 3 : pr > 0.55 ? 2 : pr > 0.25 ? rnd(1, 2) : rnd(0, 1);
   for (let i = 0; i < shakes; i++) {
-    await wait(320); Sound.sfx('shake');
-    await tween(B.ball, 'wob', 1, 120); await tween(B.ball, 'wob', -1, 160); await tween(B.ball, 'wob', 0, 120);
+    await wait(220); Sound.sfx('shake');
+    await tween(B.ball, 'wob', 1, 90); await tween(B.ball, 'wob', -1, 120); await tween(B.ball, 'wob', 0, 90);
   }
-  await wait(300);
+  await wait(180);
   if (success) {
     Sound.play(null); Sound.sfx('catch'); B.ball.star = true;
     for (let i = 0; i < 3; i++) burst(p.x, p.y - 10, '#ffd166', 10, 40, 'star');
@@ -447,7 +448,7 @@ async function throwBall() {
     if (isNew) await bsay(`I dati di ${nm(foe)} sono stati aggiunti all'Archivio.`);
     await distributeExp(foe);
     foe.ami = 70; delete foe.status; delete foe.slp;
-    if (await ask(`Vuoi dare un soprannome a ${nm(foe)}?`)) { const r = safePrompt('Soprannome', nm(foe)); const n = (r || '').trim().slice(0, 12); if (n) foe.nick = n; }
+    if (await ask(`Vuoi dare un soprannome a ${nm(foe)}?`, 'Sì', 'No', 1)) { const r = safePrompt('Soprannome', nm(foe)); const n = (r || '').trim().slice(0, 12); if (n) foe.nick = n; }
     if (G.party.length < 6) { G.party.push(foe); await bsay(`${nm(foe)} si unisce alla tua squadra!`); }
     else { G.box.push(foe); await bsay(`La squadra è piena: ${nm(foe)} è stato inviato al Deposito.`); }
     B.result = 'caught'; return true;
@@ -610,7 +611,7 @@ async function evolveScene(m, to, o = {}) {
   await say([o.intro || `Cosa? ${nm(m)} sta cambiando!`]);
   tween(EVO, 'white', 1, 800); await wait(800);
   // alternanza che accelera (curva cubica), poi sagoma bianca trattenuta e lampo
-  for (let i = 0; i < 14; i++) { EVO.show = i % 2 ? to : m.sp; Sound.sfx('blip'); const k = i / 13; await wait(380 - 320 * k * k * k); }
+  for (let i = 0; i < 10 && !input.down.b; i++) { EVO.show = i % 2 ? to : m.sp; Sound.sfx('blip'); const k = i / 9; await wait(340 - 280 * k * k * k); }
   EVO.show = to; await wait(250);
   await tween(EVO, 'flash', 1, 80, EASE.linear); tween(EVO, 'flash', 0, 700, EASE.outQuad); EVO.white = 0; EVO.done = true; Sound.sfx('purify');
   const oldName = nm(m), oldMax = m.maxhp, hadNick = !!m.nick;

@@ -286,12 +286,19 @@ async function startMenu() {
     else return;
   }
 }
+async function chooseDifficulty(first) {
+  const ks = Object.keys(DIFF), cur = Math.max(0, ks.indexOf((G.opt && G.opt.diff) || 'normale'));
+  const i = await openUI(new Menu(ks.map(k => ({ label: DIFF[k].label })), { title: first ? 'Che avventura vuoi?' : 'Difficoltà', x: () => W / 2 - 130, y: () => 24, w: 260, sel: cur, cancel: !first,
+    footer: j => DIFF[ks[j]] ? DIFF[ks[j]].info + (first ? ' Potrai cambiarla nelle Opzioni.' : '') : '' }));
+  if (i >= 0 && ks[i]) G.opt.diff = ks[i];
+}
 async function optionsMenu() {
   for (;;) {
-    const items = [{ label: 'Audio', sub: Sound.on() ? 'Sì' : 'No' }, { label: 'Lotte d\'azione', sub: G.opt.action ? 'Sì' : 'No' }, { label: 'Indietro' }];
-    const i = await openUI(new Menu(items, { title: 'Opzioni', x: () => W - 200, y: () => 30, w: 140, footer: j => ['Musica ed effetti sonori.', 'Cerchio a tempo quando attacchi e parata con "!" quando attacca il nemico. Se le disattivi, le lotte sono classiche a turni.', ''][j] }));
+    const items = [{ label: 'Audio', sub: Sound.on() ? 'Sì' : 'No' }, { label: 'Lotte d\'azione', sub: G.opt.action ? 'Sì' : 'No' }, { label: 'Difficoltà', sub: diff().label }, { label: 'Indietro' }];
+    const i = await openUI(new Menu(items, { title: 'Opzioni', x: () => W - 200, y: () => 30, w: 140, footer: j => ['Musica ed effetti sonori.', 'Cerchio a tempo quando attacchi e parata con "!" quando attacca il nemico. Se le disattivi, le lotte sono classiche a turni.', 'Cambia la difficoltà: anche a metà avventura.', ''][j] }));
     if (i === 0) { Sound.toggle(); Sound.init(); }
     else if (i === 1) G.opt.action = !G.opt.action;
+    else if (i === 2) await chooseDifficulty();
     else return;
   }
 }

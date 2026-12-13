@@ -202,9 +202,9 @@ class Menu {
     }
   }
 }
-const ask = async (q, yes = 'Sì', no = 'No') => {
+const ask = async (q, yes = 'Sì', no = 'No', sel = 0) => {
   font(7, 800); const w = Math.max(90, ctx.measureText(q).width + 20);
-  return (await openUI(new Menu([{ label: yes }, { label: no }], { title: q, w, x: () => (W - w) / 2, y: () => H / 2 - 30 }))) === 0;
+  return (await openUI(new Menu([{ label: yes }, { label: no }], { title: q, w, sel, x: () => (W - w) / 2, y: () => H / 2 - 30 }))) === 0;
 };
 
 class PartyScreen {
@@ -362,7 +362,7 @@ class TimingRing {
   get r() { return this.r0 * (1 - this.t / this.dur); }
   update(dt) {
     this.t += dt;
-    if (anyPress()) {
+    if (this.t >= 0.12 && anyPress()) {
       const d = Math.abs(this.r - this.target);
       const res = d <= 3.6 ? 'perfect' : d <= 8.5 ? 'good' : 'miss';
       return closeUI(this, res);
@@ -385,7 +385,7 @@ class GuardPrompt {
   constructor(x, y, o = {}) { this.x = x; this.y = y; this.t = 0; this.delay = 0.28 + Math.random() * 0.5; this.win = 0.4; this.hint = o.hint || null; }
   update(dt) {
     this.t += dt; const open = this.t >= this.delay;
-    if (anyPress()) { Sound.sfx(open ? 'guard' : 'tooEarly'); return closeUI(this, open ? 'guard' : 'early'); }
+    if (this.t >= 0.12 && anyPress()) { Sound.sfx(open ? 'guard' : 'tooEarly'); return closeUI(this, open ? 'guard' : 'early'); }
     if (this.t >= this.delay + this.win) closeUI(this, 'none');
   }
   draw() {
