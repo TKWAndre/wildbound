@@ -60,7 +60,7 @@ body[data-ui="battlemenu"] #dpad, body[data-ui="battlemenu"] #ab { opacity: 0; p
 @keyframes rot { 0%, 20% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
 
 /* avviso di aggiornamento */
-#upd{position:fixed;z-index:90;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;padding:5px 5px 5px 14px;border-radius:20px;background:rgba(10,12,24,.92);border:1px solid rgba(255,255,255,.25);color:#f4efe6;font-size:13px;animation:updin .3s both}
-#upd button{font:inherit;font-weight:600;padding:6px 14px;min-height:32px;border-radius:14px;border:0;background:#ffd27a;color:#1a1230;cursor:pointer}
+#upd{position:fixed;z-index:90;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100vw - 160px);top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;padding:4px 4px 4px 14px;border-radius:24px;background:rgba(22,16,44,.92);border:1px solid rgba(224,184,102,.5);color:#f4efe6;font-size:14px;animation:updin .3s both}
+#upd button{font:inherit;font-weight:600;padding:6px 14px;min-height:40px;border-radius:20px;border:0;background:#ffd27a;color:#1a1230;cursor:pointer}
 @keyframes updin{from{opacity:0;transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){#upd{animation:none}}
