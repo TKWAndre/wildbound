@@ -499,7 +499,29 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && mod
 buildTiles(); buildTiles2(); resize();
 world.map = MAPS.approdo; world.player.spr = heroSprite();
 requestAnimationFrame(loop);
-if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !/localhost|127\.0\.0\.1/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !/localhost|127\.0\.0\.1/.test(location.hostname)) {
+  // Aggiornamenti: il nuovo service worker si attiva da solo (skipWaiting). Al titolo la pagina si ricarica subito,
+  // altrimenti compare una finestrella con «Aggiorna» (salva e ricarica); mai a metà battaglia.
+  let hadCtl = !!navigator.serviceWorker.controller, offering = false;
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const chk = () => { if (navigator.onLine !== false) reg.update().catch(() => {}); };
+    addEventListener('online', chk); setInterval(chk, 300000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) chk(); });
+  }).catch(() => {});
+  const offer = () => {
+    if (mode === 'title') { location.reload(); return; }
+    if (mode !== 'world' || world.busy) { setTimeout(offer, 3000); return; } // mai in battaglia, scene o evoluzioni
+    if (document.getElementById('upd')) return;
+    const d = document.createElement('div'); d.id = 'upd'; d.setAttribute('role', 'status');
+    d.innerHTML = '<span>Nuova versione pronta</span><button type="button">Aggiorna</button>';
+    d.querySelector('button').onclick = () => { try { save(true); } catch (_) {} location.reload(); };
+    document.body.appendChild(d);
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadCtl) { hadCtl = true; return; } // prima installazione: niente da aggiornare
+    if (!offering) { offering = true; offer(); }
+  });
+}
 // accesso di debug dalla console
 window.WB = {
   get G() { return G; }, get mode() { return mode; }, get B() { return B; }, uiStack, world, MAPS, EVENTS,
