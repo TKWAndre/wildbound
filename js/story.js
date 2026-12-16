@@ -499,7 +499,24 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && mod
 buildTiles(); buildTiles2(); resize();
 world.map = MAPS.approdo; world.player.spr = heroSprite();
 requestAnimationFrame(loop);
-if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !/localhost|127\.0\.0\.1/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !/localhost|127\.0\.0\.1/.test(location.hostname)) {
+  // Aggiornamenti: il nuovo service worker si attiva da solo (skipWaiting). Al titolo la pagina si ricarica subito,
+  // altrimenti compare una finestrella con «Aggiorna» (salva e ricarica); mai a metà battaglia.
+  const hadCtl = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const chk = () => { if (navigator.onLine !== false) reg.update().catch(() => {}); };
+    addEventListener('online', chk); setInterval(chk, 300000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) chk(); });
+  }).catch(() => {});
+  if (hadCtl) navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (mode === 'title') { location.reload(); return; }
+    if (document.getElementById('upd')) return;
+    const d = document.createElement('div'); d.id = 'upd'; d.setAttribute('role', 'status');
+    d.innerHTML = '<span>Nuova versione pronta</span><button type="button">Aggiorna</button>';
+    d.querySelector('button').onclick = () => { try { if (mode === 'world' && !world.busy) save(true); } catch (_) {} location.reload(); };
+    document.body.appendChild(d);
+  });
+}
 // accesso di debug dalla console
 window.WB = {
   get G() { return G; }, get mode() { return mode; }, get B() { return B; }, uiStack, world, MAPS, EVENTS,
