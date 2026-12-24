@@ -661,7 +661,7 @@ class HeroCreator {
     const spr = heroSprite(this.lk)[dir][fr], sx = Math.min(W * 0.39, x0 - 24), sy = H - 50;
     panel(sx - 19, sy - 6, 38, 52, 'rgba(255,255,255,0.06)', 8);
     ctx.imageSmoothingEnabled = false; ctx.drawImage(spr, sx - 16, sy - (fr ? 1 : 0), 32, 32);
-    txt('tocca per girare', sx, sy + 41, 5.4, COL.dim, 'center', 600);
+    txt('⟳ gira', sx, sy + 41, 6, COL.dim, 'center', 600);
     // schede
     const F = this.focusList(), f = F[Math.min(this.fi, F.length - 1)];
     panel(x0 - 3, 5, pw + 6, H - 34, COL.panel, 7);

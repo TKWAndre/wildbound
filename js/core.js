@@ -329,6 +329,8 @@ const Sound = (() => {
     crack: t => { noise(t, 0.06, 0.5, sfxG, 2500); tone(900, t, 0.05, 'square', 0.12, sfxG, 500); },
     sniff: t => { noise(t, 0.05, 0.2, sfxG, 3000); noise(t + 0.09, 0.05, 0.2, sfxG, 3000); },
     sing: t => arp(t, [69, 76, 81, 79, 76, 74, 76], 0.18, 0.5, 'sine', 0.26),
+    fanfare: t => { arp(t, [67, 72, 76, 79], 0.09, 0.14, 'square', 0.14); [76, 79, 84].forEach(n => tone(mtof(n), t + 0.38, 0.55, 'triangle', 0.16)); noise(t + 0.38, 0.35, 0.1, sfxG, 6000); },
+    fire: t => { noise(t, 0.7, 0.35, sfxG, 700, 'lowpass'); for (let i = 0; i < 5; i++) noise(t + 0.08 + i * 0.12, 0.05, 0.25, sfxG, 2400); },
     bramble: t => { noise(t, 0.4, 0.4, sfxG, 2000, 'bandpass'); arp(t + 0.1, [79, 83, 86, 91], 0.06, 0.2, 'triangle', 0.2); },
   };
   function sfx(name, arg) {

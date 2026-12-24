@@ -315,26 +315,27 @@ class Summary extends Card {
 
 class DexScreen {
   constructor() { this.sel = 0; this.top = 0; }
-  get cs() { return Math.min(26, (W - 158) / 6); }
+  get cols() { return Math.max(6, Math.floor((W - 156) / 28)); }
+  get cs() { return Math.min(26, (W - 158) / this.cols - 2); }
   get rows() { return Math.max(1, Math.floor((H - 34) / (this.cs + 8))); }
-  cell(i) { const cs = this.cs, c = i % 6, r = Math.floor(i / 6) - this.top; return { x: 6 + c * (cs + 2), y: 22 + r * (cs + 8), w: cs, h: cs + 6, vis: r >= 0 && r < this.rows }; }
+  cell(i) { const cs = this.cs, c = i % this.cols, r = Math.floor(i / this.cols) - this.top; return { x: 6 + c * (cs + 2), y: 22 + r * (cs + 8), w: cs, h: cs + 6, vis: r >= 0 && r < this.rows }; }
   update() {
-    const n = DEX_ORDER.length, old = this.sel;
+    const n = DEX_ORDER.length, old = this.sel, k = this.cols;
     // ai bordi della griglia, ◀ e ▶ sfogliano una pagina intera
-    const pg = this.rows * 6;
-    if (input.pressed.left) { if (this.sel % 6) this.sel--; else if (this.top > 0) { this.top = Math.max(0, this.top - this.rows); this.sel = Math.max(0, this.sel - pg); } }
-    if (input.pressed.right) { if (this.sel % 6 < 5 && this.sel < n - 1) this.sel++; else { this.top = Math.min(Math.max(0, Math.ceil(n / 6) - this.rows), this.top + this.rows); this.sel = Math.min(n - 1, this.sel + pg); } }
-    if (input.pressed.up && this.sel - 6 >= 0) this.sel -= 6;
-    if (input.pressed.down) this.sel = Math.min(n - 1, this.sel + 6);
-    const row = Math.floor(this.sel / 6);
+    const pg = this.rows * k;
+    if (input.pressed.left) { if (this.sel % k) this.sel--; else if (this.top > 0) { this.top = Math.max(0, this.top - this.rows); this.sel = Math.max(0, this.sel - pg); } }
+    if (input.pressed.right) { if (this.sel % k < k - 1 && this.sel < n - 1) this.sel++; else { this.top = Math.min(Math.max(0, Math.ceil(n / k) - this.rows), this.top + this.rows); this.sel = Math.min(n - 1, this.sel + pg); } }
+    if (input.pressed.up && this.sel - k >= 0) this.sel -= k;
+    if (input.pressed.down) this.sel = Math.min(n - 1, this.sel + k);
+    const row = Math.floor(this.sel / k);
     if (row < this.top) this.top = row; if (row >= this.top + this.rows) this.top = row - this.rows + 1;
     if (old !== this.sel) Sound.sfx('blip');
     if (input.pressed.a && G.seen[DEX_ORDER[this.sel]]) Sound.sfx('cry', this.sel);
     if (input.pressed.b || input.pressed.start) { Sound.sfx('blip'); return closeUI(this); }
     if (input.tap) {
-      const cs = this.cs, x1 = 6 + 6 * (cs + 2);
-      if (input.tap.x < x1 && input.tap.y < 40 && this.top > 0) { this.top = Math.max(0, this.top - this.rows); this.sel = this.top * 6; return; }
-      if (input.tap.x < x1 && input.tap.y > H - 16) { const mx = Math.ceil(n / 6) - this.rows; this.top = Math.min(Math.max(0, mx), this.top + this.rows); this.sel = this.top * 6; return; }
+      const cs = this.cs, x1 = 6 + k * (cs + 2);
+      if (input.tap.x < x1 && input.tap.y < 40 && this.top > 0) { this.top = Math.max(0, this.top - this.rows); this.sel = this.top * k; return; }
+      if (input.tap.x < x1 && input.tap.y > H - 16) { const mx = Math.ceil(n / k) - this.rows; this.top = Math.min(Math.max(0, mx), this.top + this.rows); this.sel = this.top * k; return; }
       for (let i = 0; i < n; i++) { const c = this.cell(i); if (c.vis && inRect(input.tap, c)) { this.sel = i; if (G.seen[DEX_ORDER[i]]) Sound.sfx('cry', i); } }
     }
   }
@@ -343,10 +344,10 @@ class DexScreen {
     const seen = DEX_ORDER.filter(k => G.seen[k]).length, caught = DEX_ORDER.filter(k => G.caught[k]).length;
     txt('Archivio dei Wildling', 8, 14, 8.5, COL.gold, 'left', 800);
     txt(`Visti ${seen} · Presi ${caught}/${DEX_ORDER.length}`, 8, H - 5.5, 6.2, COL.dim, 'left');
-    txt('◀▶ pagina', 6 + 6 * (this.cs + 2), H - 5.5, 6, COL.dim, 'right');
-    const nr = Math.ceil(DEX_ORDER.length / 6);
-    if (this.top > 0) txt('▲', 6 + 3 * (this.cs + 2), 20, 6, COL.dim, 'center');
-    if (this.top + this.rows < nr) txt('▼', 6 + 3 * (this.cs + 2), H - 11, 6, COL.dim, 'center');
+    txt('◀▶ pagina', 6 + this.cols * (this.cs + 2), H - 5.5, 6, COL.dim, 'right');
+    const nr = Math.ceil(DEX_ORDER.length / this.cols);
+    if (this.top > 0) txt('▲', 6 + this.cols / 2 * (this.cs + 2), 20, 6, COL.dim, 'center');
+    if (this.top + this.rows < nr) txt('▼', 6 + this.cols / 2 * (this.cs + 2), H - 11, 6, COL.dim, 'center');
     DEX_ORDER.forEach((k, i) => {
       const c = this.cell(i); if (!c.vis) return;
       const on = i === this.sel, D = SPECIES[k], el = TYPE_COLORS[D.t];
@@ -357,7 +358,7 @@ class DexScreen {
       else if (G.caught[k]) monIcon(k, c.x + c.w / 2, c.y + c.h - 3, c.w * 0.78, { seed: i });
       else if (G.seen[k]) silhouette(k, c.x + c.w / 2, c.y + c.h - 3, c.w * 0.78);
       else txt('?', c.x + c.w / 2, c.y + c.h / 2 + 4, 11, 'rgba(255,255,255,.18)', 'center', 800);
-      txt(String(i + 1).padStart(3, '0'), c.x + 2, c.y + 8.4, 5, COL.dim);
+      txtO(String(i + 1).padStart(3, '0'), c.x + 2.5, c.y + 8, 5, on ? COL.text : COL.dim, 'left', 800, 'rgba(16,12,36,0.85)', 1.6);
     });
     const k = DEX_ORDER[this.sel], D = SPECIES[k], px0 = W - 146;
     panel(px0, 8, 140, H - 16, COL.panel2);
