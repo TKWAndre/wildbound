@@ -480,7 +480,7 @@ function render() {
 let _uiState = '';
 function syncUiState() {
   const top = uiStack[uiStack.length - 1];
-  const s = (mode === 'title' && !(top instanceof Dialog)) || mode === 'evo' ? 'title' : mode === 'battle' && top instanceof Menu ? 'battlemenu' : mode === 'battle' && (!top || top instanceof Dialog) ? 'battle' : top ? (top instanceof Dialog ? 'dialog' : ['HeroCreator', 'DexScreen', 'Notebook'].includes(top.constructor.name) ? 'touch' : 'menu') : mode === 'world' && !world.busy ? 'world' : mode;
+  const s = (mode === 'title' && !(top instanceof Dialog)) || mode === 'evo' ? 'title' : mode === 'battle' && top instanceof Menu ? 'battlemenu' : mode === 'battle' && (!top || top instanceof Dialog) ? 'battle' : top ? (top instanceof Dialog ? 'dialog' : [HeroCreator, DexScreen, Notebook].some(c => top instanceof c) ? 'touch' : 'menu') : mode === 'world' && !world.busy ? 'world' : mode;
   if (s !== _uiState) { _uiState = s; document.body.dataset.ui = s; }
 }
 function endFrame() {

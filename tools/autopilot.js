@@ -10,7 +10,7 @@ window.BOT = (() => {
   setInterval(() => {
     if (!B.autoA || !busy()) { if (input.down.a && !B.manualA) release('a'); return; }
     const top = uiStack[uiStack.length - 1];
-    if (top && top.constructor.name === 'HeroCreator') { top.done(); return; }
+    if (top && top instanceof HeroCreator) { top.done(); return; }
     if (top instanceof Menu && top.title) {
       for (const c of B.choose) if (c.re.test(top.title)) { const i = typeof c.i === 'function' ? c.i(top) : c.i; if (i >= 0) top.sel = i; break; }
     }
