@@ -41,6 +41,16 @@ for (const [m, rows] of Object.entries({
   gola: [['zephyrfly', 28, 31, 4], ['puffpetal', 28, 30, 4], ['galewisp', 29, 31, 3], ['terrahorn', 29, 32, 4]],
   abisso: [['kelpsire', 34, 37, 6], ['torrentter', 34, 36, 4]],
 })) (EXTRA_WILD[m] = EXTRA_WILD[m] || []).push(...rows);
+// lotto 7: le ultime linee senza casa
+for (const [m, rows] of Object.entries({
+  dune: [['tuftail', 3, 5, 6], ['mimbo', 4, 5, 6]],
+  bosco: [['sproutle', 6, 9, 8], ['wasplet', 6, 8, 8], ['grimcrow', 7, 9, 8, 'n'], ['dawnling', 8, 10, 4], ['gobblet', 8, 10, 5]],
+  palude: [['viperoot', 14, 17, 8], ['skunkle', 14, 17, 8], ['shadecat', 14, 17, 8, 'n'], ['groveshell', 16, 18, 4], ['mimbo', 14, 16, 4], ['lumicorn', 15, 17, 2]],
+  passo: [['glazeal', 20, 23, 7], ['sleetsprite', 20, 23, 7], ['yetiny', 21, 24, 6], ['pawdle', 20, 23, 5], ['loafin', 20, 22, 5], ['plumetail', 20, 23, 5], ['ignitt', 20, 22, 3]],
+  grotta: [['fossipup', 24, 27, 8], ['prismouse', 24, 25, 5], ['snoozzard', 24, 27, 6], ['gloomlynx', 26, 28, 4]],
+  gola: [['belladrake', 29, 32, 4], ['gobbleroar', 28, 31, 5], ['pawdrian', 28, 31, 4], ['lazodon', 29, 32, 4], ['mufflop', 28, 30, 4], ['ravenoir', 28, 31, 5, 'n'], ['mephitar', 29, 31, 3]],
+  abisso: [['floezeal', 34, 37, 6], ['blizzaria', 34, 37, 4], ['gloomlynx', 34, 37, 6], ['prismalion', 35, 38, 3], ['auroriole', 35, 38, 3]],
+})) (EXTRA_WILD[m] = EXTRA_WILD[m] || []).push(...rows);
 // allenamento prima di ogni Faro: qualche creatura vicina al livello dei custodi, così chi è indietro può recuperare
 for (const [m, rows] of Object.entries({
   palude: [['zampone', 19, 21, 5], ['penombra', 19, 21, 4], ['bogblob', 19, 21, 5], ['blightnewt', 19, 21, 4]],
