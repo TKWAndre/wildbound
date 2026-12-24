@@ -585,10 +585,11 @@ function loadSave() {
     const RENAMED = { torchimp: 'cindrimp', purrloaf: 'mufflop' }; // specie rinominate: i salvataggi vecchi le ritrovano
     for (const m of [...(g.party || []), ...(g.box || [])]) if (m && RENAMED[m.sp]) m.sp = RENAMED[m.sp];
     for (const book of [g.seen, g.caught]) for (const [o, n] of Object.entries(RENAMED)) if (book && book[o]) { book[n] = true; delete book[o]; }
-    const okMon = m => m && SPECIES[m.sp];
+    const has = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+    const okMon = m => m && has(SPECIES, m.sp);
     g.party = (g.party || []).filter(okMon); g.box = (g.box || []).filter(okMon);
-    if (!MAPS[g.map]) { const h = g.lastHeal && MAPS[g.lastHeal.map] ? g.lastHeal : { map: 'approdo', x: 5, y: 5 }; g.map = h.map; g.x = h.x; g.y = h.y; }
-    for (const m of [...g.party, ...g.box]) { m.moves = (m.moves || []).filter(id => MOVES[id]).slice(0, 4); m.lv = clamp(m.lv | 0 || 5, 1, 50); if (!(m.exp >= 0)) m.exp = expFor(m.lv); calcStats(m); m.hp = clamp(+m.hp || 0, 0, m.maxhp); UID = Math.max(UID, (m.uid || 0) + 1); }
+    if (!has(MAPS, g.map)) { const h = g.lastHeal && MAPS[g.lastHeal.map] ? g.lastHeal : { map: 'approdo', x: 5, y: 5 }; g.map = h.map; g.x = h.x; g.y = h.y; }
+    for (const m of [...g.party, ...g.box]) { m.moves = (m.moves || []).filter(id => has(MOVES, id)).slice(0, 4); m.lv = clamp(m.lv | 0 || 5, 1, 50); if (!(m.exp >= 0)) m.exp = expFor(m.lv); calcStats(m); m.hp = clamp(+m.hp || 0, 0, m.maxhp); UID = Math.max(UID, (m.uid || 0) + 1); }
     if (!g.party.length && g.box.length) g.party.push(g.box.shift());
     G = g;
     return true;
