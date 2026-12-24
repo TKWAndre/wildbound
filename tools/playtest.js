@@ -27,7 +27,7 @@ const R = require('./playtest_route.js');
   const TO = +((process.argv.find(a => a.startsWith('--to=')) || '--to=999').slice(5)); // --to=N si ferma dopo il passo N: più tratti possono girare insieme
   if (FROM > 1) {
     const snap = fs.readFileSync(`${SHOTS}/save_${String(FROM - 1).padStart(2, '0')}.json`, 'utf8');
-    await p.evaluate(s => { localStorage.setItem(SAVE_KEY, s); uiStack.length = 0; loadSave(); questMigrate && questMigrate(); startWorld(G.map, G.x, G.y, G.dir); }, snap);
+    await p.evaluate(s => { localStorage.setItem(SAVE_KEY, s); uiStack.length = 0; world.busy = 0; loadSave(); questMigrate && questMigrate(); startWorld(G.map, G.x, G.y, G.dir); }, snap);
     await p.waitForTimeout(1500);
   }
   let ok = 0, fail = 0, n = 0;

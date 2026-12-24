@@ -5,12 +5,12 @@ ma pensato come se uscisse oggi: si gioca su iPhone (e su qualsiasi browser), fu
 offline e si installa sulla schermata Home come un'app.
 
 Tutti i contenuti (creature, mappe, personaggi, grafica e musica) sono originali e
-generati dal codice: non ci sono immagini o audio esterni.
+creati per questo gioco: la musica e gli scenari nascono dal codice, le illustrazioni sono nella cartella `assets/`.
 
 ## Cosa c'è nel gioco
 
 - **La storia**: una tempesta, un uovo caduto con un fulmine e un Kibolt che sceglie te. Da tre lune i Fari della costa tacciono e sale la Quiete, una nebbia grigia che spegne il Canto delle creature. Riaccendi i **4 Fari** (Levante, Ponente, Gelo, Mezzogiorno), scopri chi li ha spenti e scendi nel **Faro Zero** per il finale. Dopo i titoli di coda ci sono i leggendari da sfidare e un nuovo Rito.
-- **227 creature** in 100 linee evolutive, 11 elementi (Normale, Fiamma, Onda, Foglia, Tuono, Roccia, Vento, Ombra, Ghiaccio, Veleno, Luce) e 3 leggendari. Per ora 23 hanno l'illustrazione definitiva e solo quelle compaiono in natura; alcune evoluzioni e i leggendari usano una variante ricolorata provvisoria, le altre sono "in arrivo" nell'Archivio
+- **227 creature** in 100 linee evolutive, 11 elementi (Normale, Fiamma, Onda, Foglia, Tuono, Roccia, Vento, Ombra, Ghiaccio, Veleno, Luce) e 3 leggendari. Circa 180 hanno già la loro illustrazione e solo quelle compaiono in natura; le altre sono "in arrivo" nell'Archivio
 - **21 mappe**: Approdo Salino, Dune, Bosco Sussurro, Borgo Mulino, Porto di Ponente, Palude delle Lanterne, Passo Brinato, Villaggio Brinavetro, Grotta del Canto, Gola del Sole, i Fari e il Faro Zero
 - **Missioni principali e secondarie** (la vela di Remo, la chiave del Faro, la Lente di Brina, la carovana perduta, le lettere del nonno, il torneo del molo…) e un **Taccuino** con indizi per la deduzione finale
 - **Lotte a turni con tempismo**: premi A quando il cerchio tocca l'anello per un colpo più forte, para quando attacca il nemico (si può disattivare nelle Opzioni). Stati alterati (sonno, veleno), colpi critici, cattura con le Sfere Legame, creature grigie da liberare dalla Quiete
@@ -68,7 +68,7 @@ Poi apri `http://localhost:8000`. Per vedere la notte di giorno: `http://localho
 - `js/data.js`, `js/maps2.js` — mappe, personaggi, allenatori, creature selvatiche
 - `js/story.js`, `js/story2.js`, `js/quests.js` — storia, eventi e missioni
 - `js/core.js`, `js/world.js`, `js/battle.js`, `js/ui.js`, `js/art.js` — motore: grafica, mondo, lotte, menu, audio, salvataggi
-- `assets/` — illustrazioni di creature, eroe e personaggi (`tools/canva_queue.tsv` è la lista di quelle da creare)
+- `assets/` — illustrazioni di creature, eroe e personaggi (`tools/flux_lotto*.tsv` sono le descrizioni usate per crearle)
 - `sw.js`, `manifest.webmanifest`, `icons/` — app installabile e offline
 - `tools/make_icons.py` — rigenera le icone
 
