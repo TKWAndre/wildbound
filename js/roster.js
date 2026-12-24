@@ -171,9 +171,9 @@ const LINES = [
     ['small round dark blue anglerfish with a cute glowing lure and tiny teeth', 'huge menacing deep sea anglerfish with bioluminescent patterns and giant lantern lure']],
 
   // ===== FOGLIA =====
-  ['Foglia', 'Rettile', 'lazy', [16, 36], ['Sproutle', 'Groveshell', 'Arborpax'], ['Tranquillo', 'Paziente', 'Antico'],
-    ['Una tartarughina con un germoglio sul guscio.', 'Sul suo guscio cresce un piccolo boschetto.', 'Una tartaruga gigante con un albero millenario sulla schiena.'],
-    ['tiny green turtle with a sprout growing from its shell', 'medium turtle with a small grove of bushes on its mossy shell', 'giant ancient tortoise carrying a huge blossoming tree on its back']],
+  ['Foglia', 'Pianta', 'lazy', [16, 36], ['Sproutle', 'Groveshell', 'Arborpax'], ['Tranquillo', 'Paziente', 'Antico'],
+    ['Una chiocciolina con un germoglio sul guscio.', 'Sul suo guscio cresce un piccolo boschetto.', 'Una chiocciola gigante: sul guscio porta un ciliegio millenario.'],
+    ['tiny green snail with a sprout growing from its mossy shell', 'round snail with a small grove of bushes on its mossy shell', 'big snail carrying a pink blossoming tree on its mossy shell']],
   ['Foglia', 'Bestia', 'shy', [17, 35], ['Leafkit', 'Verdivix', 'Silvanox'], ['Furbetto', 'Agile', 'Nobile'],
     ['Una volpina con le orecchie a foglia.', 'Si mimetizza tra i cespugli e ti osserva divertita.', 'La custode del bosco: la sua coda è un ramo fiorito.'],
     ['cute small fox kit with leaf-shaped ears and a leafy tail', 'agile green fox with vine patterns and leafy mane', 'elegant tall forest fox guardian with a blossoming branch tail and flower crown']],
@@ -298,7 +298,7 @@ const LINES = [
     ['small round turkey chick with tiny tail fan', 'huge turkey with spectacular wide tail fan and fierce face']],
   ['Normale', 'Rettile', 'lazy', [28], ['Snoozzard', 'Lazodon'], ['Dormiglione', 'Imperturbabile'],
     ['Una lucertola che dorme ovunque. Davvero ovunque.', 'Un grande rettile che si muove una volta al giorno.'],
-    ['small sleepy lizard with droopy eyes and nightcap', 'big lazy reptile with a blanket-like shell and sleepy smile']],
+    ['small sleepy gecko with droopy eyes and a leaf folded on its head', 'big lazy reptile with a blanket-like shell and sleepy smile']],
 
   // ===== GHIACCIO =====
   ['Ghiaccio', 'Volatile', 'roam', [17, 36], ['Snowpip', 'Glacipen', 'Emperice'], ['Curioso', 'Disciplinato', 'Regale'],

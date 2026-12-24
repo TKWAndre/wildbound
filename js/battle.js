@@ -566,8 +566,8 @@ function drawBattle() {
   drawBattleHud();
 }
 function statusChip(st, x, y) {
-  rr(x, y, 20, 7, 3); ctx.fillStyle = st === 'psn' ? '#8a3ab0' : '#5a6ab0'; ctx.fill();
-  txt(st === 'psn' ? 'VEL' : 'SON', x + 10, y + 5.4, 4.8, '#ffffff', 'center', 900);
+  rr(x, y - 0.6, 22, 8.2, 3); ctx.fillStyle = st === 'psn' ? '#8a3ab0' : '#5a6ab0'; ctx.fill();
+  txt(st === 'psn' ? 'VEL' : 'SON', x + 11, y + 5.6, 5.8, '#ffffff', 'center', 900);
 }
 function drawBattleHud() {
   const foe = B.foeTeam[B.fi], ally = G.party[B.ai];
@@ -576,8 +576,8 @@ function drawBattleHud() {
     const fx = W - 8 - SR - pw, bw = Math.min(64, pw - 58);
     panel(fx, 6, pw, 31, COL.panel, 7);
     txt(nm(foe), fx + 7, 17, 8, COL.text, 'left', 800); txt('Lv ' + foe.lv, fx + pw - 6, 17, 7, COL.gold, 'right', 800);
-    if (foe.grey) { rr(fx + 7, 23, 30, 8, 3); ctx.fillStyle = '#5a5070'; ctx.fill(); txt('QUIETE', fx + 22, 29.2, 4.8, '#e0d8f0', 'center', 900); }
-    else { chip(SPECIES[foe.sp].t, fx + 7, 29.5, 4.6); if (B.wild && G.caught[foe.sp]) txt('◉', fx + 46, 29.6, 5.5, COL.accent); }
+    if (foe.grey) { rr(fx + 7, 22.4, 32, 8.8, 3); ctx.fillStyle = '#5a5070'; ctx.fill(); txt('QUIETE', fx + 23, 29, 5.8, '#e0d8f0', 'center', 900); }
+    else { const cw = chip(SPECIES[foe.sp].t, fx + 7, 29.5); if (B.wild && G.caught[foe.sp]) txt('◉', fx + 9 + cw, 29.8, 6.5, COL.accent); }
     hpBar(fx + pw - 6 - bw, 25, bw, 5, B.foeHp / foe.maxhp);
     if (foe.status) { font(8, 800); statusChip(foe.status, fx + 11 + ctx.measureText(nm(foe)).width, 11); }
   }
@@ -585,7 +585,7 @@ function drawBattleHud() {
     const x = 8 + SL + (B.hudA || 0), y = 6, ew = Math.min(70, pw - 56);
     panel(x, y, pw, 36, COL.panel, 7);
     txt(nm(ally), x + 7, y + 11, 8, COL.text, 'left', 800); txt('Lv ' + ally.lv, x + pw - 7, y + 11, 7, COL.gold, 'right', 800);
-    txt('PS', x + 7, y + 21.5, 5.5, COL.dim, 'left', 800); hpBar(x + 19, y + 17, pw - 26, 5, B.allyHp / ally.maxhp);
+    txt('PS', x + 7, y + 21.8, 6, COL.dim, 'left', 800); hpBar(x + 19, y + 17, pw - 26, 5, B.allyHp / ally.maxhp);
     txt(`${Math.ceil(B.allyHp)}/${ally.maxhp}`, x + pw - 7, y + 31, 6.5, COL.dim, 'right');
     if (ally.status) { font(8, 800); statusChip(ally.status, x + 11 + ctx.measureText(nm(ally)).width, y + 5); }
     const e0 = expFor(ally.lv), e1 = expFor(ally.lv + 1);

@@ -212,19 +212,19 @@ class TitleMenu {
       for (const sx of [x + 5, x + r.w - 5]) { ctx.fillStyle = sel ? '#ffd166' : '#8a7a5a'; ctx.beginPath(); ctx.arc(sx, y + r.h / 2, 1.3, 0, Math.PI * 2); ctx.fill(); }
       if (sel) { const ax = x + 12 + Math.sin(this.t * 6) * 1.2; ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.moveTo(ax, y + r.h / 2 - 3); ctx.lineTo(ax + 4, y + r.h / 2); ctx.lineTo(ax - 0, y + r.h / 2 + 3); ctx.fill(); }
       txt(it.label, x + r.w / 2, y + (it.sub ? 10 : 10.5), 8, sel ? '#ffffff' : '#d8d0f4', 'center', 900);
-      if (it.sub) txt(it.sub, x + r.w / 2, y + 17.5, 5.5, sel ? '#7ff0ff' : '#9a92c0', 'center', 700);
+      if (it.sub) txt(it.sub, x + r.w / 2, y + 17.5, 6, sel ? '#7ff0ff' : '#9a92c0', 'center', 700);
       ctx.globalAlpha = 1;
     });
-    txt(IS_TOUCH ? 'tocca per scegliere' : '▲▼ scegli · A conferma', W * 0.5, H - 5, 5.5, 'rgba(255,255,255,0.45)', 'center', 700);
+    txt(IS_TOUCH ? 'tocca per scegliere' : '▲▼ scegli · A conferma', W * 0.5, H - 5, 6, 'rgba(255,255,255,0.6)', 'center', 700);
   }
 }
 function drawCreditsCard() {
   panel(W / 2 - 120, 18, 240, H - 36, 'rgba(18,14,44,0.97)', 10);
   txtO('CREDITI', W / 2, 36, 10, COL.gold, 'center', 900, COL.ink, 2.5);
-  const L = ['Wildbound: Il Canto dei Fari — un gioco originale.', 'Storia, mondo, creature e codice creati per questo progetto.', 'Illustrazioni realizzate con Canva AI, ripulite a mano.', 'Musica e suoni generati dal gioco, nota per nota.', '', 'Grazie per aver giocato!'];
+  const L = ['Wildbound: Il Canto dei Fari — un gioco originale.', 'Storia, mondo, creature e codice creati per questo progetto.', 'Illustrazioni create con l\'aiuto dell\'IA, scelte e ripulite a mano.', 'Musica e suoni generati dal gioco, nota per nota.', '', 'Grazie per aver giocato!'];
   L.forEach((l, i) => txt(l, W / 2, 56 + i * 12, 6.5, i === 5 ? COL.accent : COL.text, 'center', 700));
   monIcon('scintillo', W / 2, H - 30 + Math.sin(world.t * 3) * 1.5, 22, { mood: 'happy' });
-  txt('Tocca per tornare', W / 2, H - 24, 5.5, COL.dim, 'center', 600);
+  txt('Tocca per tornare', W / 2, H - 24, 6.2, COL.dim, 'center', 600);
 }
 async function titleOptions() {
   for (;;) {
@@ -247,7 +247,7 @@ function drawTitle() {
   if (t < 0.8) { ctx.fillStyle = `rgba(0,0,0,${1 - t / 0.8})`; ctx.fillRect(0, 0, W, H); }
   if (t > T_INTRO && !uiStack.length && !world.busy) runScript(titleMenu, false);
   if (!uiStack.length && t > T_INTRO + 0.3 && Math.floor(t * 1.6) % 2 === 0) txtO('Tocca o premi A', W * 0.5, 100, 8, COL.text, 'center', 800, '#120e2a', 2.4);
-  txt('v1.0 · © 2026 · gioco originale', W - 6, H - 5, 5, 'rgba(255,255,255,.4)', 'right', 600);
+  txt('v1.0 · © 2026 · gioco originale', W - 6, H - 5, 5.6, 'rgba(255,255,255,.5)', 'right', 600);
 }
 async function titleMenu() {
   if (world.t - TI.t0 < T_INTRO) { skipIntro(); return; }

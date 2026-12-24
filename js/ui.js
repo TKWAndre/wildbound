@@ -55,6 +55,12 @@ function panel(x, y, w, h, fill = COL.panel, r = 6) {
   if (h > 30 && w > 60) waves(x + 8, x + w - 8, y + h - 3.4, 0.16);
 }
 function txt(s, x, y, sz = 8, col = COL.text, align = 'left', wt = 700) { font(sz, wt); ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y); }
+// testo che si restringe (mai sotto 5.6) e poi si accorcia con … per stare in maxW
+function txtFit(s, x, y, maxW, sz, col, align = 'left', wt = 700) {
+  font(sz, wt); const w = ctx.measureText(s).width;
+  if (w > maxW) { sz = Math.max(5.6, sz * maxW / w); font(sz, wt); while (s.length > 2 && ctx.measureText(s).width > maxW) s = s.replace(/.…?$/, '…'); }
+  txt(s, x, y, sz, col, align, wt);
+}
 function txtO(s, x, y, sz, col, align = 'center', wt = 900, oc = COL.ink, ow = 2.2) {
   font(sz, wt); ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
   ctx.lineWidth = ow; ctx.strokeStyle = oc; ctx.strokeText(s, x, y); ctx.fillStyle = col; ctx.fillText(s, x, y);
@@ -67,7 +73,7 @@ function hpBar(x, y, w, h, frac) {
     rr(x + 1, y + 0.6, Math.max(0, w * frac - 2), h * 0.35, h / 4); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill();
   }
 }
-function chip(t, x, y, sz = 5) {
+function chip(t, x, y, sz = 5.8) {
   font(sz, 800); const label = t.toUpperCase(); const w = ctx.measureText(label).width + 6;
   rr(x, y - sz - 0.5, w, sz + 2.5, 3); ctx.fillStyle = TYPE_COLORS[t]; ctx.fill();
   ctx.fillStyle = COL.ink; ctx.textAlign = 'left'; ctx.fillText(label, x + 3, y); return w;
@@ -121,7 +127,8 @@ const IS_TOUCH = window.matchMedia && matchMedia('(pointer: coarse)').matches;
 class Dialog {
   constructor(lines, o = {}) {
     this.who = o.who || null; this.face = o.face || null; this.auto = o.auto || 0; this.pages = [];
-    this.top = !!o.top;
+    this.top = !!o.top; this.beep = 0;
+    this.pitch = this.who || (this.face && this.face.look) ? 0.8 + ([...String(this.who || this.face.look)].reduce((a, c) => a + c.charCodeAt(0), 0) % 9) * 0.07 : 0; // ogni personaggio ha la sua voce
     const tw = this.boxW() - 20 - (this.face ? 44 : 0) - (IS_TOUCH ? 26 : 0); // su iPhone il testo non finisce sotto il tasto B
     for (const l of [].concat(lines)) { const wl = wrap(fmt(l), tw); for (let i = 0; i < wl.length; i += 3) this.pages.push(wl.slice(i, i + 3)); }
     if (!this.pages.length) this.pages.push(['']);
@@ -137,13 +144,14 @@ class Dialog {
       if (this.pause > 0) { this.pause -= dt; return; }
       const before = Math.floor(this.ch); this.ch = Math.min(this.total(), this.ch + dt * 55);
       const c = this.pages[this.pi].join('')[Math.floor(this.ch) - 1];
+      if (this.pitch && Math.floor(this.ch) > before && /[\p{L}\d]/u.test(c || '') && this.ch - this.beep > 3) { this.beep = this.ch; Sound.sfx('talk', this.pitch * (0.96 + Math.random() * 0.08)); }
       if (Math.floor(this.ch) > before && this.ch < this.total()) this.pause = '.!?…'.includes(c) ? 0.16 : ',:;'.includes(c) ? 0.08 : 0;
       return;
     }
     this.hold += dt;
     if (adv || (this.auto && this.hold > this.auto / 1000)) {
       if (adv) Sound.sfx('blip');
-      this.pi++; this.ch = 0; this.hold = 0;
+      this.pi++; this.ch = 0; this.hold = 0; this.beep = -3;
       if (this.pi >= this.pages.length) closeUI(this);
     }
   }
@@ -209,43 +217,54 @@ const ask = async (q, yes = 'Sì', no = 'No', sel = 0) => {
 
 class PartyScreen {
   constructor(md, title) {
-    this.mode = md; this.sel = 0;
+    this.mode = md; this.sel = 0; this.shake = 0;
     this.title = title || ({ forced: 'Chi mandi in campo?', item: 'Su chi vuoi usarlo?', battle: 'Cambia creatura' }[md] || 'Squadra');
+    if (md === 'battle' || md === 'forced') this.sel = Math.max(0, G.party.findIndex((_, i) => !this.why(i)));
+  }
+  // in lotta: chi non può entrare, e perché
+  why(i) { return this.mode !== 'battle' && this.mode !== 'forced' ? '' : G.party[i].hp <= 0 ? 'KO' : B && i === B.ai ? 'in campo' : ''; }
+  pick(i) {
+    this.sel = i;
+    if (this.why(i)) { this.shake = 0.25; Sound.sfx('bump'); return; }
+    Sound.sfx('select'); closeUI(this, i);
   }
   rect(i) { const cw = (W - 20) / 3, c = i % 3, r = Math.floor(i / 3); return { x: 6 + c * (cw + 4), y: 22 + r * 78, w: cw, h: 74 }; }
-  update() {
+  update(dt) {
+    this.shake = Math.max(0, this.shake - dt);
     const n = G.party.length, old = this.sel;
     if (input.pressed.left) this.sel = (this.sel + n - 1) % n;
     if (input.pressed.right) this.sel = (this.sel + 1) % n;
     if (input.pressed.up && this.sel >= 3) this.sel -= 3;
     if (input.pressed.down && this.sel + 3 < n) this.sel += 3;
     if (old !== this.sel) Sound.sfx('blip');
-    if (input.pressed.a) { Sound.sfx('select'); return closeUI(this, this.sel); }
+    if (input.pressed.a) return this.pick(this.sel);
     if ((input.pressed.b || input.pressed.start) && this.mode !== 'forced') { Sound.sfx('blip'); return closeUI(this, -1); }
-    if (input.tap) for (let i = 0; i < n; i++) if (inRect(input.tap, this.rect(i))) { this.sel = i; Sound.sfx('select'); return closeUI(this, i); }
+    if (input.tap) for (let i = 0; i < n; i++) if (inRect(input.tap, this.rect(i))) return this.pick(i);
   }
   draw() {
     panel(0, 0, W, H, 'rgba(14,10,32,0.97)', 0);
     txt(this.title, 10, 14, 8.5, COL.gold, 'left', 800);
     if (this.mode !== 'forced') txt('B indietro', W - 8, 14, 6, COL.dim, 'right');
     G.party.forEach((m, i) => {
-      const r = this.rect(i), D = SPECIES[m.sp], fainted = m.hp <= 0, on = i === this.sel;
+      const r = this.rect(i), D = SPECIES[m.sp], fainted = m.hp <= 0, on = i === this.sel, off = !!this.why(i);
+      if (on && this.shake > 0) r.x += Math.sin(this.shake * 60) * 1.6;
       panel(r.x, r.y, r.w, r.h, on ? 'rgba(74,62,150,0.95)' : COL.panel2, 7);
       if (on) { rr(r.x, r.y, r.w, r.h, 7); ctx.strokeStyle = COL.accent; ctx.lineWidth = 1.2; ctx.stroke(); }
       const g = ctx.createRadialGradient(r.x + 24, r.y + 50, 2, r.x + 24, r.y + 50, 26); g.addColorStop(0, TYPE_COLORS[D.t] + '55'); g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = g; ctx.fillRect(r.x, r.y, 50, r.h);
       monIcon(m.sp, r.x + 24, r.y + 62, on ? 40 : 36, { seed: i, alpha: fainted ? 0.45 : 1, mood: fainted ? 'sleep' : (on ? 'happy' : null) });
       const tx = r.x + 48;
-      txt(nm(m), tx, r.y + 13, 7.5, COL.text, 'left', 800);
+      txtFit(nm(m), tx, r.y + 13, r.w - 74, 7.5, COL.text, 'left', 800);
       txt('Lv ' + m.lv, r.x + r.w - 6, r.y + 13, 6.5, COL.gold, 'right', 800);
-      chip(D.t, tx, r.y + 24, 4.6);
+      chip(D.t, tx, r.y + 24.5, 5.8);
       hpBar(tx, r.y + 32, r.w - 54, 4, m.hp / m.maxhp);
       txt(`${m.hp}/${m.maxhp}`, r.x + r.w - 6, r.y + 45, 6, COL.dim, 'right');
       if (fainted) txt('KO', tx, r.y + 45, 6.5, COL.hpLow, 'left', 900);
-      else if (mode === 'battle' && B && i === B.ai) txt('in campo', tx, r.y + 45, 5.6, COL.accent, 'left', 800);
-      else if (i === 0 && mode !== 'battle') txt('★ ti segue', tx, r.y + 45, 5.6, COL.accent, 'left', 800);
+      else if (mode === 'battle' && B && i === B.ai) txt('in campo', tx, r.y + 45, 6, COL.accent, 'left', 800);
+      else if (i === 0 && mode !== 'battle') txt('★ ti segue', tx, r.y + 45, 6, COL.accent, 'left', 800);
       hearts(m.ami, tx, r.y + 58, 6);
-      txt(D.pers, tx, r.y + 68, 5, COL.dim, 'left', 600);
+      txtFit(D.pers, tx, r.y + 68, r.w - 53, 6, COL.dim, 'left', 600);
+      if (off) { rr(r.x, r.y, r.w, r.h, 7); ctx.fillStyle = 'rgba(12,8,28,0.5)'; ctx.fill(); }
     });
   }
 }
@@ -267,8 +286,8 @@ class Summary extends Card {
     ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.ellipse(lw / 2, 138, 44, 9, 0, 0, Math.PI * 2); ctx.fill();
     drawMon(ctx, m.sp, lw / 2, 138, 86 / D.h * (D.h > 50 ? 1.1 : 1) * 0.9, { seed: 1, mood: m.hp <= 0 ? 'sleep' : null });
     txt(nm(m), 10, 16, 10, COL.text, 'left', 900);
-    if (m.nick) txt(D.n, 12, 25, 6, COL.dim, 'left', 700);
-    chip(D.t, 10, m.nick ? 35 : 28, 5);
+    if (m.nick) txt(D.n, 10, 25, 6, COL.dim, 'left', 700);
+    chip(D.t, 10, m.nick ? 35 : 28);
     txt('Lv ' + m.lv, lw - 6, 16, 8.5, COL.gold, 'right', 800);
     txt('Carattere: ' + D.pers, 10, H - 22, 6.2, COL.dim, 'left', 600);
     hearts(m.ami, 10, H - 10, 7);
@@ -287,33 +306,36 @@ class Summary extends Card {
       const mv = MOVES[id], y = 76 + i * 24;
       panel(x, y, w, 21, COL.panel2, 5);
       rr(x, y, 3, 21, 1.5); ctx.fillStyle = TYPE_COLORS[mv.t]; ctx.fill();
-      txt(mv.n, x + 8, y + 9, 7.2, COL.text, 'left', 800); chip(mv.t, x + 8, y + 18, 4.4);
+      txt(mv.n, x + 8, y + 9, 7.2, COL.text, 'left', 800); const nw = ctx.measureText(mv.n).width; chip(mv.t, x + 12 + nw, y + 8.8);
       txt(mv.p ? 'Pot. ' + mv.p : (mv.heal ? 'Cura' : 'Stato'), x + w - 6, y + 9, 6, COL.dim, 'right');
-      if (mv.d) { const l = wrap(mv.d, w - 60, 5, 600)[0]; txt(l, x + w - 6, y + 18, 5, COL.dim, 'right', 600); }
+      txtFit(mv.d || `Precisione ${mv.a}%`, x + 8, y + 17.6, w - 14, 6.2, COL.dim, 'left', 600);
     });
   }
 }
 
 class DexScreen {
   constructor() { this.sel = 0; this.top = 0; }
-  get cs() { return Math.min(26, (W - 158) / 6); }
+  get cols() { return Math.max(6, Math.floor((W - 156) / 28)); }
+  get cs() { return Math.min(26, (W - 158) / this.cols - 2); }
   get rows() { return Math.max(1, Math.floor((H - 34) / (this.cs + 8))); }
-  cell(i) { const cs = this.cs, c = i % 6, r = Math.floor(i / 6) - this.top; return { x: 6 + c * (cs + 2), y: 22 + r * (cs + 8), w: cs, h: cs + 6, vis: r >= 0 && r < this.rows }; }
+  cell(i) { const cs = this.cs, c = i % this.cols, r = Math.floor(i / this.cols) - this.top; return { x: 6 + c * (cs + 2), y: 22 + r * (cs + 8), w: cs, h: cs + 6, vis: r >= 0 && r < this.rows }; }
   update() {
-    const n = DEX_ORDER.length, old = this.sel;
-    if (input.pressed.left && this.sel > 0) this.sel--;
-    if (input.pressed.right && this.sel < n - 1) this.sel++;
-    if (input.pressed.up && this.sel - 6 >= 0) this.sel -= 6;
-    if (input.pressed.down) this.sel = Math.min(n - 1, this.sel + 6);
-    const row = Math.floor(this.sel / 6);
+    const n = DEX_ORDER.length, old = this.sel, k = this.cols;
+    // ai bordi della griglia, ◀ e ▶ sfogliano una pagina intera
+    const pg = this.rows * k;
+    if (input.pressed.left) { if (this.sel % k) this.sel--; else if (this.top > 0) { this.top = Math.max(0, this.top - this.rows); this.sel = Math.max(0, this.sel - pg); } }
+    if (input.pressed.right) { if (this.sel % k < k - 1 && this.sel < n - 1) this.sel++; else { this.top = Math.min(Math.max(0, Math.ceil(n / k) - this.rows), this.top + this.rows); this.sel = Math.min(n - 1, this.sel + pg); } }
+    if (input.pressed.up && this.sel - k >= 0) this.sel -= k;
+    if (input.pressed.down) this.sel = Math.min(n - 1, this.sel + k);
+    const row = Math.floor(this.sel / k);
     if (row < this.top) this.top = row; if (row >= this.top + this.rows) this.top = row - this.rows + 1;
     if (old !== this.sel) Sound.sfx('blip');
     if (input.pressed.a && G.seen[DEX_ORDER[this.sel]]) Sound.sfx('cry', this.sel);
     if (input.pressed.b || input.pressed.start) { Sound.sfx('blip'); return closeUI(this); }
     if (input.tap) {
-      const cs = this.cs, x1 = 6 + 6 * (cs + 2);
-      if (input.tap.x < x1 && input.tap.y < 40 && this.top > 0) { this.top = Math.max(0, this.top - this.rows); this.sel = this.top * 6; return; }
-      if (input.tap.x < x1 && input.tap.y > H - 16) { const mx = Math.ceil(n / 6) - this.rows; this.top = Math.min(Math.max(0, mx), this.top + this.rows); this.sel = this.top * 6; return; }
+      const cs = this.cs, x1 = 6 + k * (cs + 2);
+      if (input.tap.x < x1 && input.tap.y < 40 && this.top > 0) { this.top = Math.max(0, this.top - this.rows); this.sel = this.top * k; return; }
+      if (input.tap.x < x1 && input.tap.y > H - 16) { const mx = Math.ceil(n / k) - this.rows; this.top = Math.min(Math.max(0, mx), this.top + this.rows); this.sel = this.top * k; return; }
       for (let i = 0; i < n; i++) { const c = this.cell(i); if (c.vis && inRect(input.tap, c)) { this.sel = i; if (G.seen[DEX_ORDER[i]]) Sound.sfx('cry', i); } }
     }
   }
@@ -321,10 +343,11 @@ class DexScreen {
     panel(0, 0, W, H, 'rgba(14,10,32,0.98)', 0);
     const seen = DEX_ORDER.filter(k => G.seen[k]).length, caught = DEX_ORDER.filter(k => G.caught[k]).length;
     txt('Archivio dei Wildling', 8, 14, 8.5, COL.gold, 'left', 800);
-    txt(`Visti ${seen} · Presi ${caught}/${DEX_ORDER.length}`, 8, H - 5, 5.6, COL.dim, 'left');
-    const nr = Math.ceil(DEX_ORDER.length / 6);
-    if (this.top > 0) txt('▲', 6 + 3 * (this.cs + 2), 20, 6, COL.dim, 'center');
-    if (this.top + this.rows < nr) txt('▼', 6 + 3 * (this.cs + 2), H - 11, 6, COL.dim, 'center');
+    txt(`Visti ${seen} · Presi ${caught}/${DEX_ORDER.length}`, 8, H - 5.5, 6.2, COL.dim, 'left');
+    txt('◀▶ pagina', 6 + this.cols * (this.cs + 2), H - 5.5, 6, COL.dim, 'right');
+    const nr = Math.ceil(DEX_ORDER.length / this.cols);
+    if (this.top > 0) txt('▲', 6 + this.cols / 2 * (this.cs + 2), 20, 6, COL.dim, 'center');
+    if (this.top + this.rows < nr) txt('▼', 6 + this.cols / 2 * (this.cs + 2), H - 11, 6, COL.dim, 'center');
     DEX_ORDER.forEach((k, i) => {
       const c = this.cell(i); if (!c.vis) return;
       const on = i === this.sel, D = SPECIES[k], el = TYPE_COLORS[D.t];
@@ -335,21 +358,21 @@ class DexScreen {
       else if (G.caught[k]) monIcon(k, c.x + c.w / 2, c.y + c.h - 3, c.w * 0.78, { seed: i });
       else if (G.seen[k]) silhouette(k, c.x + c.w / 2, c.y + c.h - 3, c.w * 0.78);
       else txt('?', c.x + c.w / 2, c.y + c.h / 2 + 4, 11, 'rgba(255,255,255,.18)', 'center', 800);
-      txt(String(i + 1).padStart(3, '0'), c.x + 2, c.y + 8, 4.3, COL.dim);
+      txtO(String(i + 1).padStart(3, '0'), c.x + 2.5, c.y + 8, 5, on ? COL.text : COL.dim, 'left', 800, 'rgba(16,12,36,0.85)', 1.6);
     });
     const k = DEX_ORDER[this.sel], D = SPECIES[k], px0 = W - 146;
     panel(px0, 8, 140, H - 16, COL.panel2);
-    txt('N° ' + String(this.sel + 1).padStart(3, '0'), px0 + 132, 18, 5.4, COL.dim, 'right', 700);
+    txt('N° ' + String(this.sel + 1).padStart(3, '0'), px0 + 132, 18, 6, COL.dim, 'right', 700);
     if (G.seen[k]) {
       const g = ctx.createRadialGradient(px0 + 70, 58, 2, px0 + 70, 58, 50); g.addColorStop(0, TYPE_COLORS[D.t] + '55'); g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = g; ctx.fillRect(px0, 10, 140, 76);
       if (!MONIMG[k] || MONIMG[k].standin) txt(MONIMG[k] ? 'illustrazione provvisoria' : 'illustrazione in arrivo', px0 + 70, 56, 6, COL.dim, 'center', 700);
       else if (G.caught[k]) drawMon(ctx, k, px0 + 70, 80, 56 / D.h * (D.h > 50 ? 1.1 : 1), { seed: 3 }); else silhouette(k, px0 + 70, 80, 56);
       txt(D.n, px0 + 8, 96, 9, COL.text, 'left', 900);
-      const cw0 = chip(D.t, px0 + 8, 106, 5);
-      if (D.cls) { font(5, 800); const w = ctx.measureText(D.cls.toUpperCase()).width + 6, x = px0 + 11 + cw0; rr(x, 100.5, w, 7.5, 3); ctx.fillStyle = CLASS_COLORS[D.cls] || '#999'; ctx.fill(); txt(D.cls.toUpperCase(), x + w / 2, 106, 5, COL.ink, 'center', 800); }
-      if (D.legend) txt('LEGGENDARIO', px0 + 132, 106, 5, COL.gold, 'right', 900);
-      txt(G.caught[k] ? D.pers : '', px0 + 8, 116, 5.4, COL.accent, 'left', 700);
+      const cw0 = chip(D.t, px0 + 8, 106);
+      if (D.cls) { font(5.8, 800); const w = ctx.measureText(D.cls.toUpperCase()).width + 6, x = px0 + 11 + cw0; rr(x, 99.7, w, 8.3, 3); ctx.fillStyle = CLASS_COLORS[D.cls] || '#999'; ctx.fill(); txt(D.cls.toUpperCase(), x + w / 2, 106, 5.8, COL.ink, 'center', 800); }
+      if (D.legend) txt('LEGGENDARIO', px0 + 132, 96, 5.8, COL.gold, 'right', 900);
+      txt(G.caught[k] ? D.pers : '', px0 + 8, 116.5, 6.2, COL.accent, 'left', 700);
       const d = G.caught[k] ? D.desc : 'Dati incompleti: stringi un legame con questa creatura per saperne di più.';
       wrap(d, 124, 6, 600).slice(0, 5).forEach((l, i) => txt(l, px0 + 8, 126 + i * 7.6, 6, COL.dim, 'left', 600));
     } else txt('Creatura non ancora avvistata.', px0 + 70, 90, 6.5, COL.dim, 'center');
@@ -361,6 +384,9 @@ class TimingRing {
   constructor(x, y, o = {}) { this.x = x; this.y = y; this.t = 0; this.dur = o.dur || 0.95; this.r0 = 38; this.target = 10; this.hint = o.hint || null; this.col = o.col || '#ffffff'; }
   get r() { return this.r0 * (1 - this.t / this.dur); }
   update(dt) {
+    // due battiti e poi l'accento, proprio quando il cerchio tocca il bersaglio: si può andare a orecchio
+    const hit = this.dur * (1 - this.target / this.r0), beat = Math.floor((this.t + dt) / hit * 3), prev = Math.floor(this.t / hit * 3);
+    if (beat !== prev && beat <= 3) Sound.sfx('tick', beat);
     this.t += dt;
     if (this.t >= 0.12 && anyPress()) {
       const d = Math.abs(this.r - this.target);

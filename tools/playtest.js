@@ -24,15 +24,17 @@ const R = require('./playtest_route.js');
   await p.evaluate(R.setup);
   // --from=N riparte dal salvataggio fatto dopo il passo N-1 (i salvataggi si scrivono in SHOTS)
   const FROM = +((process.argv.find(a => a.startsWith('--from=')) || '--from=1').slice(7));
+  const TO = +((process.argv.find(a => a.startsWith('--to=')) || '--to=999').slice(5)); // --to=N si ferma dopo il passo N: più tratti possono girare insieme
   if (FROM > 1) {
     const snap = fs.readFileSync(`${SHOTS}/save_${String(FROM - 1).padStart(2, '0')}.json`, 'utf8');
-    await p.evaluate(s => { localStorage.setItem(SAVE_KEY, s); uiStack.length = 0; loadSave(); questMigrate && questMigrate(); startWorld(G.map, G.x, G.y, G.dir); }, snap);
+    await p.evaluate(s => { localStorage.setItem(SAVE_KEY, s); uiStack.length = 0; world.busy = 0; loadSave(); questMigrate && questMigrate(); startWorld(G.map, G.x, G.y, G.dir); }, snap);
     await p.waitForTimeout(1500);
   }
   let ok = 0, fail = 0, n = 0;
   for (const [desc, code, flag] of R.steps) {
     n++;
     if (n < FROM) continue;
+    if (n > TO) break;
     const before = errors.length, t0 = Date.now();
     let res = 'ok';
     try {

@@ -329,11 +329,15 @@ const Sound = (() => {
     crack: t => { noise(t, 0.06, 0.5, sfxG, 2500); tone(900, t, 0.05, 'square', 0.12, sfxG, 500); },
     sniff: t => { noise(t, 0.05, 0.2, sfxG, 3000); noise(t + 0.09, 0.05, 0.2, sfxG, 3000); },
     sing: t => arp(t, [69, 76, 81, 79, 76, 74, 76], 0.18, 0.5, 'sine', 0.26),
+    fanfare: t => { arp(t, [67, 72, 76, 79], 0.09, 0.14, 'square', 0.14); [76, 79, 84].forEach(n => tone(mtof(n), t + 0.38, 0.55, 'triangle', 0.16)); noise(t + 0.38, 0.35, 0.1, sfxG, 6000); },
+    fire: t => { noise(t, 0.7, 0.35, sfxG, 700, 'lowpass'); for (let i = 0; i < 5; i++) noise(t + 0.08 + i * 0.12, 0.05, 0.25, sfxG, 2400); },
     bramble: t => { noise(t, 0.4, 0.4, sfxG, 2000, 'bandpass'); arp(t + 0.1, [79, 83, 86, 91], 0.06, 0.2, 'triangle', 0.2); },
   };
   function sfx(name, arg) {
     if (!ac || !enabled) return; const t = ac.currentTime + 0.01;
     if (name === 'cry') { const b = 220 + ((arg * 53) % 320); tone(b, t, 0.12, 'sawtooth', 0.12, sfxG, b * 1.8); tone(b * 1.5, t + 0.1, 0.2, 'square', 0.1, sfxG, b * 0.7); return; }
+    if (name === 'talk') return tone(420 * arg, t, 0.035, 'triangle', 0.09, sfxG, 470 * arg);
+    if (name === 'tick') return tone(arg === 3 ? 1320 : 880, t, 0.05, 'triangle', arg === 3 ? 0.2 : 0.13);
     if (SFX[name]) SFX[name](t);
   }
   function play(name) {
@@ -576,15 +580,16 @@ function save(silent) {
 function loadSave() {
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!s) return false;
-    const g = Object.assign(newState(), s); g.opt = Object.assign({ action: true }, s.opt || {});
+    delete s.__proto__; const g = Object.assign(newState(), s); g.opt = Object.assign({ action: true }, s.opt || {});
     // creature o mappe che non esistono più (salvataggi vecchi): si scartano invece di rompere il caricamento
     const RENAMED = { torchimp: 'cindrimp', purrloaf: 'mufflop' }; // specie rinominate: i salvataggi vecchi le ritrovano
     for (const m of [...(g.party || []), ...(g.box || [])]) if (m && RENAMED[m.sp]) m.sp = RENAMED[m.sp];
     for (const book of [g.seen, g.caught]) for (const [o, n] of Object.entries(RENAMED)) if (book && book[o]) { book[n] = true; delete book[o]; }
-    const okMon = m => m && SPECIES[m.sp];
+    const has = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+    const okMon = m => m && has(SPECIES, m.sp);
     g.party = (g.party || []).filter(okMon); g.box = (g.box || []).filter(okMon);
-    if (!MAPS[g.map]) { const h = g.lastHeal && MAPS[g.lastHeal.map] ? g.lastHeal : { map: 'approdo', x: 5, y: 5 }; g.map = h.map; g.x = h.x; g.y = h.y; }
-    for (const m of [...g.party, ...g.box]) { m.moves = (m.moves || []).filter(id => MOVES[id]); calcStats(m); m.hp = clamp(m.hp, 0, m.maxhp); UID = Math.max(UID, (m.uid || 0) + 1); }
+    if (!has(MAPS, g.map)) { const h = g.lastHeal && MAPS[g.lastHeal.map] ? g.lastHeal : { map: 'approdo', x: 5, y: 5 }; g.map = h.map; g.x = h.x; g.y = h.y; }
+    for (const m of [...g.party, ...g.box]) { m.moves = (m.moves || []).filter(id => has(MOVES, id)).slice(0, 4); m.lv = clamp(m.lv | 0 || 5, 1, 50); if (!(m.exp >= 0)) m.exp = expFor(m.lv); calcStats(m); m.hp = clamp(+m.hp || 0, 0, m.maxhp); UID = Math.max(UID, (m.uid || 0) + 1); }
     if (!g.party.length && g.box.length) g.party.push(g.box.shift());
     G = g;
     return true;

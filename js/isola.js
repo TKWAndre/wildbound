@@ -11,7 +11,7 @@ Object.assign(PEOPLE, {
 const SELENE = { who: 'Custode Selene', face: { look: 'selene' } };
 
 // creature dell'isola: forme forti; le evoluzioni con disegno provvisorio compaiono solo qui
-EXTRA_WILD.isola = [['silvanox', 39, 42, 6], ['oakenguard', 39, 42, 6], ['conchord', 38, 41, 7], ['bloomira', 39, 42, 5, 'n'], ['leviabrand', 41, 43, 2], ['thundrel', 39, 42, 3], ['pyrelume', 39, 42, 3, 'n'], ['voltaurus', 39, 42, 3], ['scorchwyrm', 40, 43, 2]];
+EXTRA_WILD.isola = [['silvanox', 39, 42, 6], ['oakenguard', 39, 42, 6], ['conchord', 38, 41, 7], ['bloomira', 39, 42, 5, 'n'], ['leviabrand', 41, 43, 2], ['thundrel', 39, 42, 3], ['pyrelume', 39, 42, 3, 'n'], ['voltaurus', 39, 42, 3], ['scorchwyrm', 40, 43, 2], ['tsunotter', 39, 42, 3], ['titanhorn', 41, 43, 2], ['aerodrax', 39, 42, 3], ['skysail', 39, 41, 3], ['tempowl', 40, 43, 3, 'n']];
 
 MAPS.isola = {
   name: 'Isola del Canto', music: 'route', bg: 'beach', edge: '~', // oltre il bordo c'è il mare

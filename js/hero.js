@@ -661,7 +661,7 @@ class HeroCreator {
     const spr = heroSprite(this.lk)[dir][fr], sx = Math.min(W * 0.39, x0 - 24), sy = H - 50;
     panel(sx - 19, sy - 6, 38, 52, 'rgba(255,255,255,0.06)', 8);
     ctx.imageSmoothingEnabled = false; ctx.drawImage(spr, sx - 16, sy - (fr ? 1 : 0), 32, 32);
-    txt('tocca per girare', sx, sy + 41, 4.2, COL.dim, 'center', 600);
+    txt('⟳ gira', sx, sy + 41, 6, COL.dim, 'center', 600);
     // schede
     const F = this.focusList(), f = F[Math.min(this.fi, F.length - 1)];
     panel(x0 - 3, 5, pw + 6, H - 34, COL.panel, 7);
@@ -669,25 +669,25 @@ class HeroCreator {
       const r = this.tabRect(i), on = i === this.tab, foc = on && f.t === 'tabs';
       if (on) { rr(r.x + 1, r.y, r.w - 2, r.h, 5); ctx.fillStyle = 'rgba(74,62,150,0.95)'; ctx.fill(); if (foc) { ctx.strokeStyle = COL.accent; ctx.lineWidth = 0.9; ctx.stroke(); } }
       tabIcon(i, r.x + r.w / 2, r.y + 7, on ? COL.gold : COL.dim);
-      txt(tb.n, r.x + r.w / 2, r.y + 17, 5, on ? COL.text : COL.dim, 'center', 800);
+      txt(tb.n, r.x + r.w / 2, r.y + 17, 5.8, on ? COL.text : COL.dim, 'center', 800);
     });
     ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(x0, 30, pw, 0.6);
     // sezioni della scheda
     for (const sec of this.layout()) {
       const s = sec.s, colName = s.co ? HERO_OPTS[s.co][this.lk[s.co] ?? 0].n : '';
-      txt(s.l.toUpperCase(), x0 + 2, sec.y + 6, 4.6, COL.dim, 'left', 800);
-      if (s.co && s.st) txt(colName, x0 + pw - 2, sec.y + 6, 4.6, COL.accent, 'right', 700);
+      txt(s.l.toUpperCase(), x0 + 2, sec.y + 6, 5.6, COL.dim, 'left', 800);
+      if (s.co && s.st) txt(colName, x0 + pw - 2, sec.y + 6, 5.6, COL.accent, 'right', 700);
       if (sec.st) {
         const r = sec.st, foc = f.t === 'st' && f.s === s, n = HERO_OPTS[s.st].length, v = this.lk[s.st] ?? 0;
         rr(r.x, r.y, r.w, r.h, 5); ctx.fillStyle = foc ? 'rgba(74,62,150,0.95)' : 'rgba(255,255,255,0.06)'; ctx.fill();
         if (foc) { ctx.strokeStyle = COL.accent; ctx.lineWidth = 0.9; ctx.stroke(); }
         txt('◀', r.x + 7, r.y + 10.5, 6.5, foc ? COL.accent : COL.dim, 'center'); txt('▶', r.x + r.w - 7, r.y + 10.5, 6.5, foc ? COL.accent : COL.dim, 'center');
         txt(HERO_OPTS[s.st][v].n, r.x + r.w / 2, r.y + 10.3, 7, COL.text, 'center', 800);
-        txt(`${v + 1}/${n}`, r.x + r.w - 15, r.y + 10, 4.4, COL.dim, 'right', 600);
+        txt(`${v + 1}/${n}`, r.x + r.w - 15, r.y + 10, 5.4, COL.dim, 'right', 600);
       }
       if (sec.cells) {
         const foc = f.t === 'co' && f.s === s, cur = this.lk[s.co] ?? 0;
-        if (!s.st) txt(colName, x0 + pw - 2, sec.y + 6, 4.6, COL.accent, 'right', 700);
+        if (!s.st) txt(colName, x0 + pw - 2, sec.y + 6, 5.6, COL.accent, 'right', 700);
         for (const c of sec.cells) {
           const col = heroColors({ ...this.lk, [s.co]: c.i })[COLOR_OF[s.co]], sel = c.i === cur;
           const w = Math.min(c.w - 3, 18), hh = 8, x = c.x + (c.w - w) / 2, y = c.y + 1.5;
@@ -704,7 +704,7 @@ class HeroCreator {
       if (foc) { rr(r.x, r.y, r.w, r.h, 6); ctx.strokeStyle = i ? COL.gold : COL.accent; ctx.lineWidth = 1; ctx.stroke(); }
       txt(l, r.x + r.w / 2, r.y + 12, 7, i ? COL.gold : COL.text, 'center', 900);
     });
-    txt(IS_TOUCH ? 'tocca per scegliere e cambiare' : '▲▼ scegli · ◀▶ cambia · A conferma', W * 0.22, 22, 4.4, COL.dim, 'center', 600);
+    txt(IS_TOUCH ? 'tocca per scegliere e cambiare' : '▲▼ scegli · ◀▶ cambia · A conferma', W * 0.22, 22, 5.8, COL.dim, 'center', 600);
   }
 }
 // icone delle schede

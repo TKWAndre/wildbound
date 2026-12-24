@@ -97,7 +97,7 @@ async function runScript(fn, lock = true) {
     if (mode === 'battle' || mode === 'evo') { B = null; EVO = null; mode = 'world'; Sound.play(musicFor()); }
     toast('Ops! Qualcosa si è inceppato. La partita continua.');
   }
-  finally { world.busy--; if (lock) world.holdLock = true; }
+  finally { world.busy--; if (lock) world.holdLock = true; if (world.player) world.player.still = 0; }
 }
 async function fadeTo(v, ms) { await tween(FX, 'fade', v, ms); }
 async function warp(to, x, y, dir) {
@@ -406,7 +406,12 @@ function updatePlayer(dt) {
   if (input.pressed.start) return void runScript(startMenu);
   if (input.pressed.a) return void interact();
   if (input.tap && input.tap.x > W - 50 && input.tap.y < 22) return void runScript(startMenu);
-  if (d) tryMove(d);
+  // da fermi, un tocco breve in un'altra direzione gira soltanto; tenendo premuto si parte
+  if (!d) { p.turnT = 0; p.still = Math.min(1, (p.still || 0) + dt); return; }
+  if (p.still > 0.05 && d !== p.dir) { faceTo(p, d); p.turnT = 0.11; }
+  p.still = 0;
+  if (p.turnT > 0) { p.turnT -= dt; if (p.turnT > 0) return; }
+  tryMove(d);
 }
 
 // ---------- disegno mondo ----------
