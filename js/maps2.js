@@ -31,6 +31,16 @@ for (const [m, rows] of Object.entries({
   gola: [['voltbeet', 28, 31, 5], ['hertzel', 29, 32, 4], ['waxwick', 29, 32, 3, 'n'], ['habanyro', 29, 31, 4], ['ashfang', 30, 32, 2]],
   abisso: [['voltacula', 34, 37, 4], ['basaltusk', 35, 38, 3], ['teslor', 35, 37, 3]],
 })) (EXTRA_WILD[m] = EXTRA_WILD[m] || []).push(...rows);
+// linee Vento, Onda, Foglia e Roccia (lotto 6)
+for (const [m, rows] of Object.entries({
+  dune: [['fluffinch', 3, 5, 9], ['splotter', 4, 5, 7]],
+  bosco: [['dandefloat', 6, 8, 7], ['owlbit', 6, 8, 8, 'n'], ['splotter', 7, 9, 5]],
+  palude: [['lilypadra', 14, 17, 8], ['thornet', 14, 16, 7], ['kelpup', 15, 17, 6], ['bambuddy', 14, 16, 5]],
+  passo: [['breezle', 20, 23, 6], ['sailsquirr', 20, 22, 6], ['kitefly', 20, 21, 6], ['cobblehorn', 20, 21, 6], ['swiftail', 21, 24, 4], ['hoolark', 21, 24, 6, 'n']],
+  grotta: [['terrahorn', 25, 28, 6], ['swiftail', 25, 27, 5]],
+  gola: [['zephyrfly', 28, 31, 4], ['puffpetal', 28, 30, 4], ['galewisp', 29, 31, 3], ['terrahorn', 29, 32, 4]],
+  abisso: [['kelpsire', 34, 37, 6], ['torrentter', 34, 36, 4]],
+})) (EXTRA_WILD[m] = EXTRA_WILD[m] || []).push(...rows);
 // allenamento prima di ogni Faro: qualche creatura vicina al livello dei custodi, così chi è indietro può recuperare
 for (const [m, rows] of Object.entries({
   palude: [['zampone', 19, 21, 5], ['penombra', 19, 21, 4], ['bogblob', 19, 21, 5], ['blightnewt', 19, 21, 4]],

@@ -693,8 +693,8 @@ class Notebook {
     this.tabs.forEach((t, i) => { rr(10 + i * tw, 10, tw - 4, 16, 5); ctx.fillStyle = i === this.tab ? '#8a5a32' : '#c8b08a'; ctx.fill(); txt(t, 10 + i * tw + tw / 2 - 2, 21, 7, i === this.tab ? '#fff' : '#5a3a20', 'center', 800); });
     const L = this.lines(), vis = 15;
     L.slice(this.scroll, this.scroll + vis).forEach(([l, c], i) => txt(l, 16, 39 + i * 9, 6.5, c === COL.text ? '#3a2a1a' : c === COL.dim ? '#9a8a70' : c === COL.gold ? '#a0502a' : '#2a6a8a', 'left', c === COL.gold ? 800 : 600));
-    if (L.length > vis) txt(`${this.scroll + 1}-${Math.min(L.length, this.scroll + vis)} / ${L.length}  ▲▼`, W - 14, H - 10, 5.5, '#8a7050', 'right');
-    txt('◀▶ sezioni · B chiudi', 14, H - 10, 5.5, '#8a7050', 'left');
+    if (L.length > vis) txt(`${this.scroll + 1}-${Math.min(L.length, this.scroll + vis)} / ${L.length}  ▲▼`, W - 14, H - 9.5, 6.2, '#7a6040', 'right');
+    txt('◀▶ sezioni · B chiudi', 14, H - 9.5, 6.2, '#7a6040', 'left');
   }
 }
 

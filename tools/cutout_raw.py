@@ -4,7 +4,9 @@ from PIL import Image
 from collections import deque
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from defringe import defringe  # bordi puliti, senza alone bianco
-FLYING = {'glowbug', 'glimmerwing', 'flurrfly', 'lunaria', 'solaphyre', 'nightmoth', 'umbramoth', 'eclipsera'}
+FLYING = {'glowbug', 'glimmerwing', 'flurrfly', 'lunaria', 'zephyrfly', 'sailsquirr', 'solaphyre', 'nightmoth', 'umbramoth', 'eclipsera'}
+# buchi bianchi chiusi dal disegno (fra collo e ala, fra le zampe): un punto dentro ciascuno, sull'immagine ritagliata
+HOLES = {'aerodrax': [(98, 98)], 'kitefly': [(44, 148)], 'thornet': [(77, 153), (117, 177)], 'galvacaw': [(87, 207)]}
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
 SRC = ARGS[0] if len(ARGS) > 0 else 'assets/raw'
 OUT = ARGS[1] if len(ARGS) > 1 else 'assets/mons'
@@ -40,6 +42,11 @@ for f in sorted(glob.glob(os.path.join(SRC, '*.png'))):
                 if a and min(r, g, b) > 200 and any(px[x + dx, y + dy][3] == 0 for dx, dy in ((1,0),(-1,0),(0,1),(0,-1))):
                     px[x, y] = (r, g, b, 110)
     im = im.crop(im.getbbox())
+    px = im.load(); q = deque(HOLES.get(name[:-4], []))
+    while q:
+        x, y = q.popleft()
+        if 0 <= x < im.width and 0 <= y < im.height and px[x, y][3] and min(px[x, y][:3]) >= 225:
+            px[x, y] = (*px[x, y][:3], 0); q.extend([(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
     im.save(dst, optimize=True)
     defringe(dst)
     print(name, im.size)
