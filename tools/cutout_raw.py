@@ -7,7 +7,8 @@ from defringe import defringe  # bordi puliti, senza alone bianco
 FLYING = {'glowbug', 'glimmerwing', 'flurrfly', 'lunaria', 'zephyrfly', 'sailsquirr', 'solaphyre', 'nightmoth', 'umbramoth', 'eclipsera'}
 # buchi bianchi chiusi dal disegno (fra collo e ala, fra le zampe): un punto dentro ciascuno, sull'immagine ritagliata
 HOLES = {'aerodrax': [(98, 98)], 'kitefly': [(44, 148)], 'thornet': [(77, 153), (117, 177)], 'galvacaw': [(87, 207)],
-         'fornacio': [(83, 182)], 'monolito': [(43, 100), (93, 86)], 'smudgeon': [(35, 192)], 'ventaglio': [(70, 138), (133, 150)], 'voltacula': [(36, 156), (101, 177)], 'voltbeet': [(45, 188)], 'halopup': [(55, 12)]}
+         'fornacio': [(83, 182)], 'monolito': [(43, 100), (93, 86)], 'smudgeon': [(35, 192)], 'ventaglio': [(70, 138), (133, 150)], 'voltacula': [(36, 156), (101, 177)], 'voltbeet': [(45, 188)],
+         'ammonix': [(44, 186)], 'ashfang': [(29, 205)], 'blightnewt': [(70, 184)], 'chilibun': [(121, 19)], 'hoolark': [(87, 204)], 'kilnbug': [(53, 139)], 'mallardo': [(84, 199)], 'monolito_attack': [(100, 90)], 'pyrangutan': [(180, 185)], 'sparrot': [(77, 185)], 'spiraltide': [(51, 192), (97, 197)], 'swiftail': [(100, 93)], 'tempestra': [(139, 149)], 'venomire': [(202, 168)], 'zampone': [(64, 90)], 'zampone_attack': [(97, 76)], 'halopup': [(55, 12)]}
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
 SRC = ARGS[0] if len(ARGS) > 0 else 'assets/raw'
 OUT = ARGS[1] if len(ARGS) > 1 else 'assets/mons'
