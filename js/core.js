@@ -337,6 +337,8 @@ const Sound = (() => {
     if (!ac || !enabled) return; const t = ac.currentTime + 0.01;
     if (name === 'cry') { const b = 220 + ((arg * 53) % 320); tone(b, t, 0.12, 'sawtooth', 0.12, sfxG, b * 1.8); tone(b * 1.5, t + 0.1, 0.2, 'square', 0.1, sfxG, b * 0.7); return; }
     if (name === 'talk') return tone(420 * arg, t, 0.035, 'triangle', 0.09, sfxG, 470 * arg);
+    if (name === 'note') { tone(mtof(arg), t, 0.6, 'triangle', 0.24); tone(mtof(arg + 12), t, 0.35, 'sine', 0.1); tone(mtof(arg + 24), t, 0.12, 'sine', 0.05); return; }
+    if (name === 'chord') { [0, 4, 7, 12].forEach((k, i) => tone(mtof(arg + k), t + i * 0.05, 1.1, 'triangle', 0.13)); return; }
     if (name === 'tick') return tone(arg === 3 ? 1320 : 880, t, 0.05, 'triangle', arg === 3 ? 0.2 : 0.13);
     if (SFX[name]) SFX[name](t);
   }

@@ -14,6 +14,7 @@ creati per questo gioco: la musica e gli scenari nascono dal codice, le illustra
 - **21 mappe**: Approdo Salino, Dune, Bosco Sussurro, Borgo Mulino, Porto di Ponente, Palude delle Lanterne, Passo Brinato, Villaggio Brinavetro, Grotta del Canto, Gola del Sole, i Fari e il Faro Zero
 - **Missioni principali e secondarie** (la vela di Remo, la chiave del Faro, la Lente di Brina, la carovana perduta, le lettere del nonno, il torneo del molo…) e un **Taccuino** con indizi per la deduzione finale
 - **Lotte a turni con tempismo**: premi A quando il cerchio tocca l'anello per un colpo più forte, para quando attacca il nemico (si può disattivare nelle Opzioni). Stati alterati (sonno, veleno), colpi critici, cattura con le Sfere Legame, creature grigie da liberare dalla Quiete
+- **Il Canto**: i colpi a tempo lasciano note sul rigo (le note restano tra una lotta e l'altra). Con tre note la squadra canta: Duetto, Assolo o Armonia. Le creature grigie rubano una nota se non pari il colpo
 - **Compagno che ti segue**, Esp. Condiviso, ciclo giorno/notte reale, enigmi (valvole, ghiaccio, buio)
 - Personaggio personalizzabile, salvataggio automatico, musica chiptune sintetizzata, controlli touch e tastiera
 

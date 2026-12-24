@@ -30,6 +30,7 @@ async function battle(opts) {
     flash: { ally: 0, foe: 0 }, mood: { ally: null, foe: null }, shake: 0, trX: 140, trVis: !!opts.trainer, plX: -110, plVis: true,
     ball: null, parts: [], pops: [], bolts: [], allyHp: 0, foeHp: 0, lunge: { ally: 0, foe: 0 }, wind: { ally: 0, foe: 0 }, prompt: null,
     participants: new Set(), result: null, runs: 0, purify: 0,
+    notes: loadStaff(), rings: [], partner: null, charmed: false, staffShake: 0, // il Canto (vedi canto.js)
   };
   mode = 'battle'; tween(FX, 'wipe', 0, 320, EASE.outCubic);
   const foe0 = foeTeam[0];
@@ -56,7 +57,7 @@ async function battle(opts) {
   // doppio KO vinto all'ultimo nemico: la vittoria resta, chi è caduto resiste con 1 PS
   if (result !== 'lose' && !G.party.some(m => m.hp > 0)) G.party[B.ai].hp = 1;
   await fadeTo(1, 280);
-  mode = 'world'; const wasBoss = !!opts.boss; B = null; FX.wipe = 0;
+  mode = 'world'; const wasBoss = !!opts.boss; G.staff = result === 'lose' ? [] : B.notes.map(({ t, uid, gold }) => ({ t, uid, gold })); B = null; FX.wipe = 0;
   for (const m of G.party) { delete m.status; delete m.slp; }
   if (result === 'lose' && opts.noLose) {
     healAll(); Sound.play(musicFor()); await fadeTo(0, 280); save(true); return 'lose';
@@ -124,8 +125,12 @@ async function chooseAction() {
   for (;;) {
     B.prompt = `Cosa farà ${nm(ally)}?`;
     const items = [{ label: 'Lotta', color: '#ff9a7a' }, { label: 'Squadra', color: '#7affb0' }, { label: 'Borsa', color: '#ffd166' }, { label: 'Fuga', color: '#8ac8ff', disabled: !B.wild || B.opts.noRun }];
-    const i = await openUI(new Menu(items, { x: () => W - 132, y: () => H - 44, w: 126, cols: 2, rowH: 18, cancel: false, sel: B.lastMain || 0 }));
-    B.prompt = null; B.lastMain = i;
+    const ready = cantoFull(), asleep = ally.status === 'slp', kind = ready ? cantoKind(B.notes) : null;
+    if (ready) items.push({ label: '♪ ' + CANTO_KIND[kind].n, color: CANTO_KIND[kind].col, disabled: asleep });
+    if (ready) B.prompt = asleep ? `${nm(ally)} dorme: adesso non può cantare.` : CANTO_KIND[kind].d;
+    const i = await openUI(new Menu(items, { x: () => W - 132, y: () => H - 44, w: 126, cols: 2, rowH: ready ? 15 : 18, cancel: false, sel: ready && !asleep ? 4 : B.lastMain || 0 }));
+    B.prompt = null; B.lastMain = i > 3 ? 0 : i;
+    if (i > 3) return { type: 'canto' };
     if (i === 0) {
       const foe = B.foeTeam[B.fi];
       const mi = await openUI(new Menu(ally.moves.map(id => {
@@ -190,6 +195,10 @@ async function battleLoop() {
         const cured = it.cure && m.status === it.cure; if (cured) delete m.status;
         await hpSettle(); await bsay(`${nm(m)} recupera ${m.hp - before} PS.${it.ami ? ' Che buono!' : ''}${cured ? ' Il veleno è sparito!' : ''}`);
       }
+    } else if (act.type === 'canto') {
+      await sing();
+      if (foe.hp <= 0) { if (await handleFoeFaint() === 'end') return B.result; continue; }
+      const r = await poisonTick('ally'); if (r === 'end') return B.result; if (r) continue;
     } else allyMove = act.id;
 
     const ally = G.party[B.ai];
@@ -211,6 +220,11 @@ async function doTurn(side, id) {
     else { await bsay(`${who} dorme profondamente...`, { auto: 800 }); return null; }
   }
   if (!me.status || me.status !== 'slp') await useMove(side, id);
+  return poisonTick(side);
+}
+// fine del turno di una creatura: il veleno, poi chi è caduto
+async function poisonTick(side) {
+  const me = side === 'ally' ? G.party[B.ai] : B.foeTeam[B.fi], who = side === 'ally' ? nm(me) : foeName(me);
   if (me.status === 'psn' && me.hp > 0) {
     const d = Math.max(1, Math.floor(me.maxhp / 8)); me.hp = Math.max(0, me.hp - d);
     B.flash[side] = 0.3; Sound.sfx('weak'); const p = side === 'ally' ? allyPos() : foePos();
@@ -246,11 +260,12 @@ async function useMove(side, id) {
   B.mood[side] = 'attack';
   await bsay(`${isAlly ? nm(user) : foeName(user)} usa ${mv.n}!`, { auto: 300 });
   if (mv.p > 0) {
-    let mul = 1;
+    let mul = 1, ring = 'good', guarded = false;
     if (G.opt.action) {
       if (isAlly) {
         const first = !G.flags.tutRing; G.flags.tutRing = true;
         const r = await openUI(new TimingRing(tx, ty, { hint: first ? 'Premi A quando il cerchio tocca l\'anello!' : null, col: TYPE_COLORS[mv.t] }));
+        ring = r;
         if (r === 'perfect') { mul = 1.4; Sound.sfx('perfect'); pop(tx, ty - 24, 'PERFETTO!', COL.gold, 10); user.ami = Math.min(255, (user.ami || 0) + 1); }
         else if (r === 'good') { mul = 1.15; Sound.sfx('good'); pop(tx, ty - 24, 'Bene!', '#7affb0', 8.5); }
         await lunge(side);
@@ -260,6 +275,7 @@ async function useMove(side, id) {
         const r = await openUI(new GuardPrompt(ap.x, ap.y - ah - 12, { hint: !G.flags.tutGuard ? 'Premi un tasto appena vedi il "!" per parare!' : null }));
         G.flags.tutGuard = true;
         await lunge(side);
+        guarded = r === 'guard';
         if (r === 'guard') { mul = 0.5; pop(ap.x, ap.y - ah - 20, 'PARATA!', '#7ff0ff', 10); burst(ap.x - 8, ap.y - ah * 0.5, '#bff8ff', 14, 70); }
         else if (r === 'early') pop(ap.x, ap.y - ah - 20, 'Troppo presto!', '#ff9a9a', 7.5);
       }
@@ -285,11 +301,13 @@ async function useMove(side, id) {
     if (mv.drain && dmg > 0) { const h = Math.max(1, Math.floor(dmg * mv.drain)); user.hp = Math.min(user.maxhp, user.hp + h); }
     await hpSettle();
     B.mood[side] = null; setTimeout(() => { if (B) B.mood[tSide] = null; }, 250);
+    if (!isAlly && user.grey && !guarded && tgt.hp > 0 && G.opt.action && stealNote()) await bsay('La Quiete inghiotte una nota!', { auto: 450 });
     if (crit) await bsay('Colpo critico!');
     if (eff > 1) await bsay('È superefficace!'); else if (eff < 1) await bsay('Non è molto efficace...');
     if (mv.drain) await bsay(`${isAlly ? nm(user) : foeName(user)} assorbe energia!`);
     if (mv.status && tgt.hp > 0 && Math.random() * 100 < (mv.chance || 0)) await inflict(tgt, tSide, mv.status);
     if (endure) { B.mood.ally = 'fierce'; await bsay(`${nm(tgt)} stringe i denti e resiste... per non deluderti!`, { auto: 1200 }); B.mood.ally = null; }
+    if (isAlly && ring !== 'miss') await gainNote(mv.t, user, ring === 'perfect');
     return;
   }
   B.mood[side] = null;
@@ -432,7 +450,7 @@ async function throwBall() {
   B.ball.phase = 'sit'; Sound.sfx('door'); burst(p.x, p.y - 22, '#ffffff', 12);
   await tween(B, 'foeScale', 0, 240); B.foeVis = false;
   const sp = SPECIES[foe.sp];
-  const pr = Math.min(1, ((3 * foe.maxhp - 2 * foe.hp) * sp.rate / (3 * foe.maxhp)) / 255 * 1.3 * bonus);
+  const pr = Math.min(1, ((3 * foe.maxhp - 2 * foe.hp) * sp.rate / (3 * foe.maxhp)) / 255 * 1.3 * bonus * (B.charmed ? 1.5 : 1));
   const success = Math.random() < pr;
   const shakes = success ? 3 : pr > 0.55 ? 2 : pr > 0.25 ? rnd(1, 2) : rnd(0, 1);
   for (let i = 0; i < shakes; i++) {
@@ -462,6 +480,7 @@ function updateBattle(dt) {
   if (!B) return;
   B.shake = Math.max(0, B.shake - dt); B.shakeT = (B.shakeT || 0) + dt;
   if (B.stop > 0) { B.stop -= dt; return; } // pausa d'impatto
+  updateCanto(dt);
   B.flash.foe = Math.max(0, B.flash.foe - dt); B.flash.ally = Math.max(0, B.flash.ally - dt);
   // la barra scende veloce e poi rallenta (si legge bene sia un graffio sia un colpo pesante)
   const approach = (cur, target, max) => { const d = target - cur, sp = Math.max(Math.abs(d) * Math.min(1, dt * 6), max * 0.12 * dt); return Math.abs(d) <= sp ? target : cur + Math.sign(d) * sp; };
@@ -563,7 +582,8 @@ function drawBattle() {
     txtO(q.text, q.x, q.y - q.t * 14, q.sz * s, q.col, 'center', 900, COL.ink, 2.6);
     ctx.globalAlpha = 1;
   }
-  drawBattleHud();
+  drawCantoRings();
+  drawBattleHud(); drawStaff();
 }
 function statusChip(st, x, y) {
   rr(x, y - 0.6, 22, 8.2, 3); ctx.fillStyle = st === 'psn' ? '#8a3ab0' : '#5a6ab0'; ctx.fill();
