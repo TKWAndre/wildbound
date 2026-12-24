@@ -1,0 +1,7 @@
+{
+  "name": "wildbound",
+  "private": true,
+  "description": "Strumenti per pubblicare il gioco (il gioco non ha dipendenze)",
+  "scripts": { "build": "bash tools/build-site.sh" },
+  "devDependencies": { "@babel/core": "8.1.9", "javascript-obfuscator": "5.12.2" }
+}

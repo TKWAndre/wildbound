@@ -91,3 +91,9 @@ node tools/validate.js                 # controllo veloce di mappe e collegament
 Illustrazioni per le creature che non le hanno ancora (e per i leggendari, che ora usano una variante
 ricolorata provvisoria), nuove zone dopo il finale, scambi tra giocatori, versione nativa con
 Capacitor per l'App Store.
+
+## Pubblicare
+
+`bash tools/build-site.sh` prepara `dist/` con il codice offuscato e un controllo finale (niente sorgenti, segreti o nomi interni). È il comando di build di Cloudflare Pages, con `dist` come cartella di uscita.
+
+Per collaudare la versione offuscata: `bash tools/build-site.sh --prova`, poi servire `dist-prova/` e lanciare `node tools/playtest.js URL --mappa=nomi-prova.json`.

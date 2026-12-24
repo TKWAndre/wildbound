@@ -1,3 +1,7 @@
 .claude/
 .DS_Store
 __pycache__/
+node_modules/
+dist/
+dist-prova/
+nomi-prova.json

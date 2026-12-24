@@ -20,6 +20,9 @@ const R = require('./playtest_route.js');
   p.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
   p.on('dialog', d => d.dismiss());
   await p.goto(URL); await p.waitForTimeout(2500);
+  // --mappa=nomi-prova.json gioca la versione offuscata (tools/build-site.sh --prova): i nomi interni diventano rimandi a quelli nuovi
+  const MAP = process.argv.find(a => a.startsWith('--mappa='));
+  if (MAP) await p.addScriptTag({ content: JSON.parse(fs.readFileSync(MAP.slice(8), 'utf8')).map(([o, n]) => `try{Object.defineProperty(window,${JSON.stringify(o)},{configurable:true,get:()=>${n},set:v=>{${n}=v}})}catch(_){}`).join('\n') });
   await p.addScriptTag({ content: fs.readFileSync(path.join(__dirname, 'autopilot.js'), 'utf8') });
   await p.evaluate(R.setup);
   // --from=N riparte dal salvataggio fatto dopo il passo N-1 (i salvataggi si scrivono in SHOTS)
