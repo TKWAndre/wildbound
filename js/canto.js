@@ -22,7 +22,7 @@ function cantoKind(notes) {
   return new Set(notes.map(n => n.t)).size === 1 ? 'assolo' : 'armonia';
 }
 // le note restano sul rigo da una lotta all'altra (finché non si perde) e nel salvataggio: si può arrivare preparati a un boss
-const loadStaff = () => (Array.isArray(G.staff) ? G.staff : []).filter(n => n && CANTO_PITCH[n.t] && G.party.some(m => m.uid === n.uid)).slice(0, CANTO_MAX).map(n => ({ t: n.t, uid: n.uid, gold: !!n.gold, born: -9 }));
+const loadStaff = () => (Array.isArray(G.staff) ? G.staff : []).filter(n => n && Object.prototype.hasOwnProperty.call(CANTO_PITCH, n.t) && G.party.some(m => m.uid === n.uid)).slice(0, CANTO_MAX).map(n => ({ t: n.t, uid: n.uid, gold: !!n.gold, born: -9 }));
 const cantoFull = () => !!B && B.notes.length >= CANTO_MAX;
 // una creatura della squadra aggiunge la sua nota (il rigo tiene le ultime tre)
 function addNote(t, uid, gold) {
@@ -140,7 +140,7 @@ async function sing() {
   if (score >= 6) { pop(fp.x, ty - 26, 'CANTO PERFETTO!', COL.gold, 10); Sound.sfx('perfect'); }
   else if (score >= 3) pop(fp.x, ty - 26, 'Bel Canto!', '#7affb0', 9);
   // l'elemento del Canto è quello, fra le tre note, che funziona meglio sul nemico
-  const t = notes.map(n => n.t).sort((a, b) => typeMult(b, SPECIES[foe.sp].t) - typeMult(a, SPECIES[foe.sp].t))[0], eff = typeMult(t, SPECIES[foe.sp].t);
+  const t = notes.map(n => n.t).sort((a, b) => typeMult(b, SPECIES[foe.sp].t) - typeMult(a, SPECIES[foe.sp].t))[0], eff = Math.max(1, typeMult(t, SPECIES[foe.sp].t)); // il Canto non si lascia fermare dalle resistenze
   const mul = (0.75 + score * 0.075) * (1 + notes.filter(n => n.gold).length * 0.05) * (foe.grey ? 1.25 : 1);
   const A = user.atk * stageMul(Math.max(0, B.st.ally.atk)), D = foe.def * stageMul(B.st.foe.def);
   const dmg = Math.max(1, Math.floor(Math.floor(((2 * user.lv / 5 + 2) * K.p * (1 + user.lv / 60) * A / D) / 50 + 2) * 1.2 * eff * mul));
