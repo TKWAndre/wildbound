@@ -16,6 +16,7 @@ creati per questo gioco: la musica e gli scenari nascono dal codice, le illustra
 - **Lotte a turni con tempismo**: premi A quando il cerchio tocca l'anello per un colpo più forte, para quando attacca il nemico (si può disattivare nelle Opzioni). Stati alterati (sonno, veleno), colpi critici, cattura con le Sfere Legame, creature grigie da liberare dalla Quiete
 - **Il Canto**: i colpi a tempo lasciano note sul rigo (le note restano tra una lotta e l'altra). Con tre note la squadra canta: Duetto, Assolo o Armonia. Le creature grigie rubano una nota se non pari il colpo
 - **Compagno che ti segue**, Esp. Condiviso, ciclo giorno/notte reale, enigmi (valvole, ghiaccio, buio)
+- **Porta il salvataggio** (Opzioni del titolo): un codice da copiare su un altro dispositivo o da tenere come copia di sicurezza; nessun server
 - Personaggio personalizzabile, salvataggio automatico, musica chiptune sintetizzata, controlli touch e tastiera
 
 ## Controlli

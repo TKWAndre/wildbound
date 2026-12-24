@@ -228,11 +228,12 @@ function drawCreditsCard() {
 }
 async function titleOptions() {
   for (;;) {
-    const items = [{ label: 'Audio', sub: Sound.on() ? 'Sì' : 'No' }, { label: 'Lotte d\'azione', sub: G.opt.action ? 'Sì' : 'No' }, { label: 'Cancella salvataggio', disabled: !hasSave() }, { label: 'Indietro' }];
-    const i = await openUI(new Menu(items, { title: 'Opzioni', x: () => W / 2 - 75, y: () => 56, w: 150, footer: j => ['Musica ed effetti sonori.', 'Cerchio a tempo quando attacchi e parata quando attacca il nemico. Se le disattivi, le lotte sono classiche a turni.', 'Elimina la partita salvata su questo dispositivo.', ''][j] }));
+    const items = [{ label: 'Audio', sub: Sound.on() ? 'Sì' : 'No' }, { label: 'Lotte d\'azione', sub: G.opt.action ? 'Sì' : 'No' }, { label: 'Porta il salvataggio' }, { label: 'Cancella salvataggio', disabled: !hasSave() }, { label: 'Indietro' }];
+    const i = await openUI(new Menu(items, { title: 'Opzioni', x: () => W / 2 - 75, y: () => 44, w: 150, footer: j => ['Musica ed effetti sonori.', 'Cerchio a tempo quando attacchi e parata quando attacca il nemico. Se le disattivi, le lotte sono classiche a turni.', 'Copia la partita in un codice, per un altro dispositivo o come copia di sicurezza.', 'Elimina la partita salvata su questo dispositivo.', ''][j] }));
     if (i === 0) { Sound.toggle(); Sound.init(); }
     else if (i === 1) { G.opt.action = !G.opt.action; TI.optAction = G.opt.action; }
-    else if (i === 2) { if (await ask('Cancellare davvero il salvataggio? Non si può annullare.', 'Sì, cancella', 'No')) { try { localStorage.removeItem(SAVE_KEY); } catch (_) {} toast('Salvataggio cancellato'); } }
+    else if (i === 2) { if (await saveCodePanel()) { location.reload(); await new Promise(() => {}); } }
+    else if (i === 3) { if (await ask('Cancellare davvero il salvataggio? Non si può annullare.', 'Sì, cancella', 'No')) { try { localStorage.removeItem(SAVE_KEY); } catch (_) {} toast('Salvataggio cancellato'); } }
     else return;
   }
 }

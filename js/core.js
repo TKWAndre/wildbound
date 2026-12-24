@@ -587,11 +587,19 @@ function loadSave() {
     const RENAMED = { torchimp: 'cindrimp', purrloaf: 'mufflop' }; // specie rinominate: i salvataggi vecchi le ritrovano
     for (const m of [...(g.party || []), ...(g.box || [])]) if (m && RENAMED[m.sp]) m.sp = RENAMED[m.sp];
     for (const book of [g.seen, g.caught]) for (const [o, n] of Object.entries(RENAMED)) if (book && book[o]) { book[n] = true; delete book[o]; }
+    // campi del tipo sbagliato (salvataggio rovinato o manomesso): si torna al valore di partenza
+    const base = newState(), kind = v => v === null ? 'null' : Array.isArray(v) ? 'list' : typeof v;
+    for (const k in base) if (kind(g[k]) !== kind(base[k])) g[k] = base[k];
+    for (const k of ['x', 'y', 'money', 'time', 'steps', 'note', 'purified']) if (!(g[k] >= 0 && g[k] < 1e9)) g[k] = base[k];
+    for (const k in g.bag) if (!(g.bag[k] >= 0 && g.bag[k] < 1e6)) delete g.bag[k];
+    for (const k in base.look) if (!Number.isInteger(g.look[k])) g.look[k] = 0;
+    g.name = g.name.slice(0, 16) || base.name; if (!['up', 'down', 'left', 'right'].includes(g.dir)) g.dir = 'down';
     const has = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
     const okMon = m => m && has(SPECIES, m.sp);
     g.party = (g.party || []).filter(okMon); g.box = (g.box || []).filter(okMon);
-    if (!has(MAPS, g.map)) { const h = g.lastHeal && MAPS[g.lastHeal.map] ? g.lastHeal : { map: 'approdo', x: 5, y: 5 }; g.map = h.map; g.x = h.x; g.y = h.y; }
-    for (const m of [...g.party, ...g.box]) { m.moves = (m.moves || []).filter(id => has(MOVES, id)).slice(0, 4); m.lv = clamp(m.lv | 0 || 5, 1, 50); if (!(m.exp >= 0)) m.exp = expFor(m.lv); calcStats(m); m.hp = clamp(+m.hp || 0, 0, m.maxhp); UID = Math.max(UID, (m.uid || 0) + 1); }
+    if (!has(MAPS, g.lastHeal.map) || !(g.lastHeal.x >= 0) || !(g.lastHeal.y >= 0)) g.lastHeal = base.lastHeal;
+    if (!has(MAPS, g.map)) { const h = g.lastHeal; g.map = h.map; g.x = h.x; g.y = h.y; }
+    for (const m of [...g.party, ...g.box]) { m.moves = (m.moves || []).filter(id => has(MOVES, id)).slice(0, 4); m.lv = clamp(m.lv | 0 || 5, 1, 50); if (!m.moves.length) m.moves = makeMon(m.sp, m.lv).moves; if (!Number.isInteger(m.uid)) m.uid = UID++; if (m.nick != null && typeof m.nick !== 'string') delete m.nick; if (!(m.exp >= 0)) m.exp = expFor(m.lv); calcStats(m); m.hp = clamp(+m.hp || 0, 0, m.maxhp); UID = Math.max(UID, (m.uid || 0) + 1); }
     if (!g.party.length && g.box.length) g.party.push(g.box.shift());
     G = g;
     return true;
